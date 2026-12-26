@@ -3,314 +3,49 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Yozora, restaurant japonais imaginaire : plats, boissons, desserts et réservation">
-  <title>Yozora | Restaurant japonais et boissons</title>
+  <meta name="description" content="Application To-Do List avec sauvegarde dans le navigateur">
+  <title>Ma To-Do List</title>
   <link rel="stylesheet" href="css/style.css">
   <script src="js/script.js" defer></script>
 </head>
-<!-- La classe theme-... donne les couleurs du site, script.js la change avec le produit -->
-<body class="theme-sakura">
-  <header class="barre">
-    <a href="#accueil" class="logo">Yozora <span lang="ja">夜空</span></a>
-    <nav id="menu" class="menu" aria-label="Navigation principale">
-      <ul>
-        <li><a href="#accueil">Accueil</a></li>
-        <li><a href="#carte">La carte</a></li>
-        <li><a href="#a-propos">À propos</a></li>
-        <li><a href="#reservation">Réserver</a></li>
-      </ul>
-    </nav>
-    <a href="#reservation" class="bouton bouton-commande">Commande <span id="nombre-articles" class="pastille">0</span></a>
-    <!-- Bouton hamburger : visible seulement sur petit écran -->
-    <button type="button" id="bouton-menu" class="bouton-menu"
-            aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu">
-      <span class="trait"></span>
-      <span class="trait"></span>
-      <span class="trait"></span>
-    </button>
-  </header>
+<body>
+  <!-- La page imite une feuille de cahier d'écolier -->
+  <main class="cahier">
+    <!-- Éléments décoratifs animés en 3D : couverture et page qui se tourne -->
+    <div class="couverture" aria-hidden="true">Cahier de tâches</div>
+    <div id="page-tournante" class="page-tournante" aria-hidden="true"></div>
 
-  <main>
-    <!-- Vitrine : choisir un produit change les textes, l'image et les couleurs -->
-    <section id="accueil" class="vitrine">
-      <p id="mot-japonais" class="mot-japonais" lang="ja" aria-hidden="true">桜</p>
+    <div class="feuille">
+      <header>
+        <h1>À faire</h1>
+        <p id="compteur" class="compteur" role="status"></p>
+      </header>
 
-      <div class="infos" aria-live="polite">
-        <h1>Restaurant japonais et boissons</h1>
-        <h2 id="produit-nom">Soda sakura</h2>
-        <p id="produit-slogan" class="slogan">Fleuri, pétillant, léger</p>
-        <p id="produit-description">Un sirop de fleur de cerisier, du citron et une eau très pétillante.</p>
-        <p class="prix-vitrine">À partir de <strong id="produit-prix">8,500 DT</strong></p>
-      </div>
-
-      <div class="scene">
-        <div id="plateau" class="plateau">
-          <img id="produit-image" class="produit-image" src="images/sakura.svg" alt="Soda sakura" width="400" height="400">
-          <!-- Petits éléments décoratifs, placés à des profondeurs différentes -->
-          <img src="images/eclat-petale.svg" alt="" class="eclat" width="100" height="100">
-          <img src="images/eclat-petale.svg" alt="" class="eclat" width="100" height="100">
-          <img src="images/eclat-petale.svg" alt="" class="eclat" width="100" height="100">
-          <img src="images/eclat-petale.svg" alt="" class="eclat" width="100" height="100">
-          <img src="images/eclat-petale.svg" alt="" class="eclat" width="100" height="100">
+      <form id="formulaire-tache" class="ajout" novalidate>
+        <label for="nouvelle-tache">Nouvelle tâche</label>
+        <div class="ajout-ligne">
+          <input type="text" id="nouvelle-tache" maxlength="120" autocomplete="off" aria-describedby="erreur-tache">
+          <button type="submit">Ajouter</button>
         </div>
-        <div class="vignettes" role="group" aria-label="Choisir un produit">
-          <button type="button" class="vignette" data-produit="ramen" aria-pressed="false">
-            <img src="images/ramen.svg" alt="Ramen miso" width="400" height="400">
-          </button>
-          <button type="button" class="vignette" data-produit="nigiri" aria-pressed="false">
-            <img src="images/nigiri.svg" alt="Nigiri saumon" width="400" height="400">
-          </button>
-          <button type="button" class="vignette" data-produit="maki" aria-pressed="false">
-            <img src="images/maki.svg" alt="Maki yozora" width="400" height="400">
-          </button>
-          <button type="button" class="vignette" data-produit="gyoza" aria-pressed="false">
-            <img src="images/gyoza.svg" alt="Gyoza au poulet" width="400" height="400">
-          </button>
-          <button type="button" class="vignette" data-produit="matcha" aria-pressed="false">
-            <img src="images/matcha.svg" alt="Matcha latte glacé" width="400" height="400">
-          </button>
-          <button type="button" class="vignette" data-produit="sakura" aria-pressed="true">
-            <img src="images/sakura.svg" alt="Soda sakura" width="400" height="400">
-          </button>
-          <button type="button" class="vignette" data-produit="yuzu" aria-pressed="false">
-            <img src="images/yuzu.svg" alt="Thé glacé yuzu" width="400" height="400">
-          </button>
-          <button type="button" class="vignette" data-produit="hojicha" aria-pressed="false">
-            <img src="images/hojicha.svg" alt="Hojicha aux perles" width="400" height="400">
-          </button>
-        </div>
-      </div>
-
-      <form id="formulaire-produit" class="composer">
-        <h3>Composez à votre goût</h3>
-          <fieldset>
-            <legend>Taille</legend>
-            <div class="choix">
-              <label><input type="radio" name="taille" value="S" data-supplement="0" checked> <span>S</span></label>
-              <label><input type="radio" name="taille" value="M" data-supplement="3"> <span>M</span></label>
-              <label><input type="radio" name="taille" value="L" data-supplement="6"> <span>L</span></label>
-            </div>
-          </fieldset>
-          <fieldset data-type="plat" hidden>
-            <legend>Piquant</legend>
-            <div class="choix">
-              <label><input type="radio" name="piquant" value="Doux" data-supplement="0" checked> <span>Doux</span></label>
-              <label><input type="radio" name="piquant" value="Moyen" data-supplement="0"> <span>Moyen</span></label>
-              <label><input type="radio" name="piquant" value="Fort" data-supplement="0"> <span>Fort</span></label>
-            </div>
-          </fieldset>
-          <fieldset data-type="boisson">
-            <legend>Sucre</legend>
-            <div class="choix">
-              <label><input type="radio" name="sucre" value="0 %" data-supplement="0"> <span>0 %</span></label>
-              <label><input type="radio" name="sucre" value="50 %" data-supplement="0" checked> <span>50 %</span></label>
-              <label><input type="radio" name="sucre" value="100 %" data-supplement="0"> <span>100 %</span></label>
-            </div>
-          </fieldset>
-          <fieldset data-type="plat" hidden>
-            <legend>Suppléments</legend>
-            <label class="supplement">
-              <input type="checkbox" name="supplement" value="Gingembre mariné" data-supplement="1">
-              <span>Gingembre mariné</span> <span>+1,000 DT</span>
-            </label>
-            <label class="supplement">
-              <input type="checkbox" name="supplement" value="Algue nori" data-supplement="1.5">
-              <span>Algue nori</span> <span>+1,500 DT</span>
-            </label>
-          </fieldset>
-          <fieldset data-type="boisson">
-            <legend>Suppléments</legend>
-            <label class="supplement">
-              <input type="checkbox" name="supplement" value="Perles de tapioca" data-supplement="2">
-              <span>Perles de tapioca</span> <span>+2,000 DT</span>
-            </label>
-            <label class="supplement">
-              <input type="checkbox" name="supplement" value="Crème fouettée" data-supplement="1.5">
-              <span>Crème fouettée</span> <span>+1,500 DT</span>
-            </label>
-          </fieldset>
-        <div class="ajout">
-          <div class="quantite" role="group" aria-label="Quantité">
-            <button type="button" id="bouton-moins" aria-label="Diminuer la quantité">−</button>
-            <output id="quantite">1</output>
-            <button type="button" id="bouton-plus" aria-label="Augmenter la quantité">+</button>
-          </div>
-          <button type="submit" class="bouton">Ajouter <span id="total-produit">8,500 DT</span></button>
-        </div>
+        <p id="erreur-tache" class="erreur" role="alert"></p>
       </form>
-    </section>
 
-    <!-- Bandeau défilant : le texte est écrit deux fois pour boucler sans coupure -->
-    <div class="bandeau" aria-hidden="true">
-      <p>Ramen <span>Nigiri</span> Matcha <span>Gyoza</span> Yuzu <span>Mochi</span> Sakura <span>Hojicha</span></p>
-      <p>Ramen <span>Nigiri</span> Matcha <span>Gyoza</span> Yuzu <span>Mochi</span> Sakura <span>Hojicha</span></p>
+      <section aria-labelledby="titre-liste">
+        <h2 id="titre-liste" class="titre-cache">Liste des tâches</h2>
+        <div class="filtres" role="group" aria-label="Filtrer les tâches">
+          <button type="button" data-filtre="toutes" aria-pressed="true">Toutes</button>
+          <button type="button" data-filtre="actives" aria-pressed="false">Actives</button>
+          <button type="button" data-filtre="terminees" aria-pressed="false">Terminées</button>
+        </div>
+        <!-- Les tâches (li) sont créées par script.js -->
+        <ul id="liste-taches" class="liste"></ul>
+        <p id="message-vide" class="message-vide" hidden></p>
+      </section>
     </div>
-
-    <section id="carte" class="carte">
-      <h2>La carte</h2>
-
-      <h3>Plats</h3>
-      <div class="grille-plats">
-        <article class="plat theme-ramen">
-          <img src="images/ramen.svg" alt="Bol de ramen avec œufs marinés, algue et baguettes" width="400" height="400">
-          <h4>Ramen miso</h4>
-          <p>Bouillon miso, poulet grillé, œuf mariné et algue nori.</p>
-          <p class="prix">24,000 DT</p>
-          <button type="button" class="bouton" data-nom="Ramen miso" data-prix="24">Ajouter</button>
-        </article>
-        <article class="plat theme-nigiri">
-          <img src="images/nigiri.svg" alt="Trois nigiris au saumon sur une ardoise" width="400" height="400">
-          <h4>Nigiri saumon</h4>
-          <p>Riz vinaigré et saumon tranché au couteau.</p>
-          <p class="prix">28,000 DT</p>
-          <button type="button" class="bouton" data-nom="Nigiri saumon" data-prix="28">Ajouter</button>
-        </article>
-        <article class="plat theme-maki">
-          <img src="images/maki.svg" alt="Cinq makis au saumon et à l'avocat" width="400" height="400">
-          <h4>Maki yozora</h4>
-          <p>Saumon, avocat et concombre roulés dans le nori.</p>
-          <p class="prix">18,000 DT</p>
-          <button type="button" class="bouton" data-nom="Maki yozora" data-prix="18">Ajouter</button>
-        </article>
-        <article class="plat theme-gyoza">
-          <img src="images/gyoza.svg" alt="Assiette de gyozas dorés avec leur sauce" width="400" height="400">
-          <h4>Gyoza au poulet</h4>
-          <p>Raviolis dorés à la poêle, sauce soja au gingembre.</p>
-          <p class="prix">15,000 DT</p>
-          <button type="button" class="bouton" data-nom="Gyoza au poulet" data-prix="15">Ajouter</button>
-        </article>
-      </div>
-
-      <h3>Boissons</h3>
-      <div class="grille-plats">
-        <article class="plat theme-matcha">
-          <img src="images/matcha.svg" alt="Verre de matcha latte glacé" width="400" height="400">
-          <h4>Matcha latte glacé</h4>
-          <p>Matcha fouetté au bambou, lait frais et crème.</p>
-          <p class="prix">9,000 DT</p>
-          <button type="button" class="bouton" data-nom="Matcha latte glacé" data-prix="9">Ajouter</button>
-        </article>
-        <article class="plat theme-sakura">
-          <img src="images/sakura.svg" alt="Verre de soda rose avec des fleurs de cerisier" width="400" height="400">
-          <h4>Soda sakura</h4>
-          <p>Fleur de cerisier, citron et eau pétillante.</p>
-          <p class="prix">8,500 DT</p>
-          <button type="button" class="bouton" data-nom="Soda sakura" data-prix="8.5">Ajouter</button>
-        </article>
-        <article class="plat theme-yuzu">
-          <img src="images/yuzu.svg" alt="Verre de thé glacé avec des tranches de yuzu" width="400" height="400">
-          <h4>Thé glacé yuzu</h4>
-          <p>Thé vert infusé à froid, yuzu et menthe.</p>
-          <p class="prix">8,000 DT</p>
-          <button type="button" class="bouton" data-nom="Thé glacé yuzu" data-prix="8">Ajouter</button>
-        </article>
-        <article class="plat theme-hojicha">
-          <img src="images/hojicha.svg" alt="Verre de thé hojicha au lait avec des perles de tapioca" width="400" height="400">
-          <h4>Hojicha aux perles</h4>
-          <p>Thé torréfié, lait et perles de tapioca.</p>
-          <p class="prix">10,000 DT</p>
-          <button type="button" class="bouton" data-nom="Hojicha aux perles" data-prix="10">Ajouter</button>
-        </article>
-      </div>
-
-      <h3>Desserts</h3>
-      <div class="grille-plats">
-        <article class="plat theme-mochi">
-          <img src="images/mochi.svg" alt="Trois mochis rose, vert et blanc" width="400" height="400">
-          <h4>Mochi glacé</h4>
-          <p>Trois mochis : cerise, matcha et vanille.</p>
-          <p class="prix">9,000 DT</p>
-          <button type="button" class="bouton" data-nom="Mochi glacé" data-prix="9">Ajouter</button>
-        </article>
-        <article class="plat theme-dorayaki">
-          <img src="images/dorayaki.svg" alt="Deux dorayakis empilés" width="400" height="400">
-          <h4>Dorayaki</h4>
-          <p>Pancakes moelleux fourrés aux haricots rouges.</p>
-          <p class="prix">8,000 DT</p>
-          <button type="button" class="bouton" data-nom="Dorayaki" data-prix="8">Ajouter</button>
-        </article>
-        <article class="plat theme-kakigori">
-          <img src="images/kakigori.svg" alt="Coupe de glace pilée à la fraise" width="400" height="400">
-          <h4>Kakigori fraise</h4>
-          <p>Glace pilée très fine et sirop de fraise.</p>
-          <p class="prix">10,000 DT</p>
-          <button type="button" class="bouton" data-nom="Kakigori fraise" data-prix="10">Ajouter</button>
-        </article>
-        <article class="plat theme-purin">
-          <img src="images/purin.svg" alt="Flan japonais au caramel avec une cerise" width="400" height="400">
-          <h4>Purin</h4>
-          <p>Flan japonais, caramel et crème fouettée.</p>
-          <p class="prix">8,500 DT</p>
-          <button type="button" class="bouton" data-nom="Purin" data-prix="8.5">Ajouter</button>
-        </article>
-      </div>
-    </section>
-
-    <section id="a-propos" class="a-propos">
-      <h2>À propos</h2>
-      <div>
-        <p>
-          Yozora veut dire « ciel nocturne » en japonais. C'est un restaurant
-          imaginaire, pensé comme un petit comptoir de Tokyo ouvert tard le soir.
-        </p>
-        <p>
-          Les bouillons cuisent lentement, le poisson est coupé à la commande et
-          les boissons sont préparées sans alcool, avec du thé japonais.
-        </p>
-      </div>
-    </section>
-
-    <section id="reservation" class="reservation">
-      <div>
-        <h2>Réserver une table</h2>
-        <p>Nous accueillons jusqu'à 12 personnes. Le restaurant est fermé le lundi.</p>
-        <h3>Votre commande</h3>
-        <p id="commande-vide">Ajoutez des plats ou des boissons, nous les préparerons pour votre arrivée.</p>
-        <!-- Les lignes de la commande sont créées par script.js -->
-        <ul id="liste-commande" class="liste-commande"></ul>
-        <p id="total-commande" class="total-commande" hidden></p>
-      </div>
-      <!-- novalidate : la validation est faite par script.js -->
-      <form id="formulaire-reservation" class="formulaire" novalidate>
-        <p class="champ champ-large">
-          <label for="nom">Nom</label>
-          <input type="text" id="nom" name="nom" autocomplete="name" aria-describedby="erreur-nom">
-          <span class="erreur" id="erreur-nom"></span>
-        </p>
-        <p class="champ">
-          <label for="date">Date</label>
-          <input type="date" id="date" name="date" aria-describedby="erreur-date">
-          <span class="erreur" id="erreur-date"></span>
-        </p>
-        <p class="champ">
-          <label for="personnes">Nombre de personnes</label>
-          <input type="number" id="personnes" name="personnes" min="1" max="12" aria-describedby="erreur-personnes">
-          <span class="erreur" id="erreur-personnes"></span>
-        </p>
-        <button type="submit" class="bouton">Réserver</button>
-        <p id="confirmation" class="confirmation" role="status"></p>
-      </form>
-    </section>
   </main>
 
-  <footer class="pied">
-    <section>
-      <h2>Horaires</h2>
-      <p>Mardi à dimanche<br>12h00 à 15h00 et 19h00 à 23h00<br>Fermé le lundi</p>
-    </section>
-    <section>
-      <h2>Coordonnées</h2>
-      <!-- Coordonnées fictives -->
-      <address>
-        1 rue du Cerisier, Tunis<br>
-        Téléphone : 00 000 000<br>
-        contact@yozora.example
-      </address>
-    </section>
-    <p class="mention">Restaurant imaginaire, projet étudiant. <a href="../index.html">Retour à tous les projets</a></p>
+  <footer>
+    <p>Les tâches restent enregistrées dans ce navigateur. <a href="../index.html">Retour à tous les projets</a></p>
   </footer>
-
-  <!-- Message affiché quelques secondes après un ajout -->
-  <p id="notification" class="notification" role="status"></p>
 </body>
 </html>

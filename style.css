@@ -1,178 +1,185 @@
-/* ---------- Police (licence libre OFL, voir fonts/LICENSE.txt) ---------- */
-@font-face {
-  font-family: "Shippori Mincho";
-  src: url("../fonts/shippori-mincho.woff2") format("woff2");
-  font-weight: 700;
-  font-display: swap;
-}
-
-/* ---------- Couleurs ---------- */
+/* ---------- Couleurs d'un cahier : encre prune, marge rose ---------- */
 :root {
-  --encre: #1a100c;
-  --blanc: #ffffff;
-  --rose: #ffc4d6;
-  /* valeurs par défaut des thèmes foncés */
-  --texte: var(--blanc);
-  --panneau: rgb(0 0 0 / 28%);
-  --sur-accent: var(--encre);
-  --erreur: #b3182b;
-  --titres: "Shippori Mincho", "Yu Mincho", Georgia, serif;
-  --marge: clamp(1.25rem, 4vw, 4rem);
+  --encre: #8f2a55;
+  --texte: #23263a;
+  --lignes: #f6d5df;
+  --marge: #e87fa0;
+  --papier: #ffffff;
+  --bureau: #ffd9e4;
+  --couverture: #d9628a;
+  /* hauteur d'une ligne du cahier : toute la page est calée dessus */
+  --ligne: 3rem;
 }
 
-/* Les cartes foncées gardent un texte blanc, même si la page est en thème clair */
-.plat {
-  --texte: var(--blanc);
-}
-
-/* Un thème par produit : --fond (foncé) et --accent (clair).
-   La classe est utilisée sur <body> et sur chaque carte de plat. */
-.theme-ramen {
-  --fond: #8a2f14;
-  --accent: #ffc98a;
-}
-
-.theme-nigiri {
-  --fond: #a63d38;
-  --accent: #ffd3c0;
-}
-
-.theme-maki {
-  --fond: #1f4d3a;
-  --accent: #cbe8a6;
-}
-
-.theme-gyoza {
-  --fond: #7d4f17;
-  --accent: #ffe0a3;
-}
-
-.theme-matcha {
-  --fond: #3d6828;
-  --accent: #e0f2ac;
-}
-
-/* Thème clair : le texte devient foncé */
-.theme-sakura {
-  --fond: #ffcfdd;
-  --accent: #9c2a58;
-  --texte: #5a1f38;
-  --panneau: rgb(255 255 255 / 60%);
-  --sur-accent: var(--blanc);
-}
-
-.theme-yuzu {
-  --fond: #8a5a00;
-  --accent: #ffe48a;
-}
-
-.theme-hojicha {
-  --fond: #573322;
-  --accent: #f2cfa8;
-}
-
-.theme-mochi {
-  --fond: #93506b;
-  --accent: #ffdce8;
-}
-
-.theme-dorayaki {
-  --fond: #6b3a12;
-  --accent: #ffd9a0;
-}
-
-.theme-kakigori {
-  --fond: #8f2743;
-  --accent: #ffc9d6;
-}
-
-.theme-purin {
-  --fond: #74500c;
-  --accent: #ffe19a;
-}
-
-/* ---------- Base ---------- */
 * {
   box-sizing: border-box;
 }
 
-/* Sans cette règle, « display: grid » annulerait l'attribut hidden */
+/* Sans cette règle, « display: flex » annulerait l'attribut hidden */
 [hidden] {
   display: none !important;
 }
 
-html {
-  scroll-behavior: smooth;
-  /* évite que la barre fixe cache le titre des sections */
-  scroll-padding-top: 5rem;
-}
-
 body {
   margin: 0;
-  font-family: "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
-  line-height: 1.55;
-  color: var(--encre);
-  background-color: var(--blanc);
+  padding: clamp(0.75rem, 4vw, 3rem);
+  font-family: Optima, Candara, "Noto Sans", "Segoe UI", sans-serif;
+  font-size: 1.1rem;
+  color: var(--texte);
+  background-color: var(--bureau);
+  overflow-x: clip;
 }
 
-img {
-  display: block;
-  max-width: 100%;
-  height: auto;
+button,
+input {
+  font: inherit;
+  color: inherit;
 }
 
-h2,
-h3,
-h4 {
-  margin: 0;
-  font-family: var(--titres);
-  line-height: 1.15;
-}
-
-.carte h2,
-.a-propos h2,
-.reservation h2 {
-  font-size: clamp(2.2rem, 5vw, 3.5rem);
+button {
+  cursor: pointer;
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
+  outline: 3px solid #b03565;
+  outline-offset: 2px;
 }
 
-/* ---------- Boutons luxueux ---------- */
-.bouton {
+/* ---------- Cahier en 3D ---------- */
+.cahier {
   position: relative;
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  gap: 0.6rem;
+  max-width: 44rem;
+  margin: 0 auto;
+  perspective: 110rem;
+}
+
+/* La couverture et la page tournent autour du bord gauche, comme une reliure */
+.couverture,
+.page-tournante {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transform-origin: left;
+  pointer-events: none;
+}
+
+.couverture {
+  border-radius: 0 1.25rem 1.25rem 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  font-size: clamp(2rem, 8vw, 3.5rem);
+  font-weight: bold;
+  text-align: center;
+  color: var(--papier);
+  background-color: var(--couverture);
+  /* « forwards » : la couverture garde l'état final, donc elle reste cachée */
+  animation: ouvrir-cahier 1.4s 0.5s ease-in-out forwards;
+}
+
+@keyframes ouvrir-cahier {
+  to {
+    visibility: hidden;
+    transform: rotateY(-175deg);
+  }
+}
+
+.feuille,
+.page-tournante {
+  background-color: var(--papier);
+  /* 1er dégradé : trait vertical de la marge ; 2e : lignes horizontales */
+  background-image:
+    linear-gradient(to right, transparent calc(100% - 2px), var(--marge) calc(100% - 2px)),
+    linear-gradient(to bottom, transparent calc(100% - 1px), var(--lignes) calc(100% - 1px));
+  background-size: clamp(2.5rem, 10vw, 5rem) 100%, 100% var(--ligne);
+  background-repeat: no-repeat, repeat;
+}
+
+/* Cachée au repos : script.js la montre pendant qu'elle tourne */
+.page-tournante {
+  visibility: hidden;
+}
+
+/* ---------- Feuille lignée avec sa marge ---------- */
+.feuille {
+  min-height: 80vh;
+  border-radius: 0 1.25rem 1.25rem 0;
+  box-shadow: 0 1rem 2.5rem rgb(176 53 101 / 25%);
+  padding: var(--ligne) clamp(1rem, 4vw, 2.5rem) var(--ligne) clamp(3.25rem, 12vw, 6rem);
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 9vw, 3.5rem);
+  line-height: calc(var(--ligne) * 1.5);
+  color: var(--encre);
+}
+
+.compteur {
+  margin: 0;
+  line-height: calc(var(--ligne) / 2);
+}
+
+/* Titre utile aux lecteurs d'écran, invisible à l'écran */
+.titre-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   overflow: hidden;
-  min-height: 3rem;
-  padding: 0.6rem 1.6rem;
-  font-family: var(--titres);
-  font-size: 1.05rem;
+  clip-path: inset(50%);
+}
+
+/* ---------- Ajout d'une tâche ---------- */
+.ajout {
+  padding-top: var(--ligne);
+}
+
+.ajout label {
+  display: block;
+  font-weight: bold;
+  line-height: calc(var(--ligne) / 2);
+}
+
+.ajout-ligne {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.ajout-ligne input {
+  flex: 1;
+  border-radius: 1.5rem;
+  min-width: 0;
+  height: var(--ligne);
+  padding: 0 1.2rem;
+  background-color: var(--papier);
+  border: 2px solid var(--encre);
+}
+
+.ajout-ligne button {
+  height: var(--ligne);
+  padding: 0 1.25rem;
+  font-weight: bold;
   color: #5a1f38;
-  text-decoration: none;
   background-image: linear-gradient(165deg, #fff7fa, #ffd3e0 45%, #f5abc3);
   border: 1px solid #cf9f55;
   border-radius: 2rem;
-  box-shadow: 0 0.5rem 1.4rem rgb(0 0 0 / 30%);
-  cursor: pointer;
-  transition: transform 0.3s, box-shadow 0.3s;
 }
 
-/* Filet doré à l'intérieur du bouton, comme une gravure */
-.bouton::before {
+/* Bouton luxueux : filet intérieur et reflet qui passe au survol */
+.ajout-ligne button {
+  position: relative;
+  overflow: hidden;
+}
+
+.ajout-ligne button::before {
   content: "";
   position: absolute;
   inset: 4px;
-  border: 1px solid rgb(207 159 85 / 75%);
+  border: 1px solid rgb(207 159 85 / 60%);
   border-radius: 2rem;
 }
 
-/* Reflet qui traverse le bouton au survol */
-.bouton::after {
+.ajout-ligne button::after {
   content: "";
   position: absolute;
   top: 0;
@@ -184,751 +191,194 @@ h4 {
   transition: left 0.7s;
 }
 
-.bouton:hover {
-  box-shadow: 0 0.9rem 2rem rgb(0 0 0 / 40%);
-  transform: translateY(-2px);
-}
-
-.bouton:hover::after {
+.ajout-ligne button:hover::after {
   left: 120%;
 }
 
-.bouton:active {
-  transform: translateY(1px);
+.erreur {
+  min-height: calc(var(--ligne) / 2);
+  margin: 0;
+  line-height: calc(var(--ligne) / 2);
+  color: #b0173f;
 }
 
-/* ---------- Barre de navigation (grand écran) ---------- */
-.barre {
-  position: sticky;
-  top: 0;
-  z-index: 10;
+/* ---------- Filtres ---------- */
+.filtres {
   display: flex;
-  align-items: center;
-  gap: 2rem;
-  padding: 0.7rem var(--marge);
-  color: var(--texte);
-  background-color: var(--fond);
-  transition: background-color 0.8s;
+  gap: 1.25rem;
+  height: var(--ligne);
 }
 
-.logo {
-  margin-right: auto;
-  font-family: var(--titres);
-  font-size: 1.6rem;
-  color: inherit;
-  text-decoration: none;
-}
-
-.logo span {
-  color: var(--accent);
-}
-
-.menu ul {
-  display: flex;
-  gap: 1.75rem;
-  margin: 0;
+.filtres button {
   padding: 0;
-  list-style: none;
-}
-
-.menu a {
-  display: block;
-  padding: 0.4rem 0;
-  color: inherit;
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
-}
-
-.menu a:hover {
-  border-color: var(--accent);
-}
-
-.pastille {
-  min-width: 1.6rem;
-  padding: 0 0.4rem;
-  text-align: center;
-  color: var(--blanc);
-  background-color: #b03565;
-  border-radius: 1rem;
-}
-
-.bouton-menu {
-  display: none;
-}
-
-/* ---------- Vitrine ---------- */
-.vitrine {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr 1.25fr 20rem;
-  align-items: center;
-  gap: 1.5rem 2.5rem;
-  overflow: hidden;
-  min-height: calc(100vh - 4.4rem);
-  padding: 1.5rem var(--marge) 2.5rem;
-  color: var(--texte);
-  background-color: var(--fond);
-  /* halo clair au centre, posé sur la couleur du produit */
-  background-image: radial-gradient(circle at 48% 42%, rgb(255 255 255 / 24%), transparent 55%);
-  transition: background-color 0.8s;
-}
-
-.vitrine > * {
-  position: relative;
-  min-width: 0;
-}
-
-.mot-japonais {
-  position: absolute;
-  top: 44%;
-  left: 47%;
-  margin: 0;
-  font-family: var(--titres);
-  font-size: clamp(8rem, 25vw, 24rem);
-  line-height: 1;
-  white-space: nowrap;
-  color: var(--accent);
-  opacity: 0.2;
-  transform: translate(-50%, -50%);
-}
-
-h1 {
-  margin: 0 0 1.25rem;
-  font-size: 1rem;
-  font-weight: normal;
-}
-
-.infos h2 {
-  font-size: clamp(2.6rem, 5vw, 4.6rem);
-  line-height: 1.02;
-}
-
-.slogan {
-  margin: 0.8rem 0;
-  font-size: 1.2rem;
-  color: var(--accent);
-}
-
-.infos p {
-  max-width: 26rem;
-}
-
-.prix-vitrine strong {
-  display: block;
-  font-family: var(--titres);
-  font-size: clamp(2rem, 4vw, 3rem);
-  line-height: 1.2;
-}
-
-/* ---------- Produit en 3D ---------- */
-.scene {
-  perspective: 60rem;
-}
-
-/* --regard-x et --regard-y suivent la souris (script.js) */
-.plateau {
-  position: relative;
-  width: min(100%, 31rem, 62vh);
-  margin: 0 auto;
-  transform: rotateX(var(--regard-x, 0deg)) rotateY(var(--regard-y, 0deg));
-  transform-style: preserve-3d;
-  transition: transform 0.3s ease-out;
-}
-
-.produit-image {
-  width: 100%;
-}
-
-.eclat {
-  position: absolute;
-  width: 12%;
-  animation: flotter 5s ease-in-out infinite alternate;
-}
-
-/* translateZ : plus l'éclat est proche, plus il bouge avec la souris */
-.eclat:nth-of-type(2) {
-  top: 8%;
-  left: 4%;
-  transform: translateZ(7rem) rotate(20deg);
-}
-
-.eclat:nth-of-type(3) {
-  top: 2%;
-  right: 6%;
-  width: 9%;
-  transform: translateZ(-6rem) rotate(-35deg);
-  animation-delay: -1.5s;
-}
-
-.eclat:nth-of-type(4) {
-  top: 48%;
-  right: -4%;
-  width: 14%;
-  transform: translateZ(10rem) rotate(60deg);
-  animation-delay: -3s;
-}
-
-.eclat:nth-of-type(5) {
-  bottom: 14%;
-  left: -3%;
-  width: 10%;
-  transform: translateZ(4rem) rotate(-60deg);
-  animation-delay: -2.2s;
-}
-
-.eclat:nth-of-type(6) {
-  top: 34%;
-  left: -8%;
-  width: 7%;
-  transform: translateZ(-4rem) rotate(110deg);
-  animation-delay: -4s;
-}
-
-/* « translate » s'ajoute au transform sans le remplacer */
-@keyframes flotter {
-  to {
-    translate: 0 -1.4rem;
-  }
-}
-
-/* ---------- Vignettes ---------- */
-.vignettes {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: 0.5rem;
-  max-width: 30rem;
-  margin: 1.25rem auto 0;
-}
-
-.vignette {
-  aspect-ratio: 1;
-  padding: 12%;
-  background-color: var(--panneau);
-  border: 1px solid transparent;
-  border-radius: 50%;
-  cursor: pointer;
-  transition: transform 0.3s, background-color 0.3s;
-}
-
-.vignette:hover {
-  background-color: rgb(0 0 0 / 40%);
-}
-
-.vignette[aria-pressed="true"] {
-  background-color: rgb(255 255 255 / 25%);
-  border-color: var(--accent);
-  transform: scale(1.18);
-}
-
-/* ---------- Panneau « Composez à votre goût » ---------- */
-.composer {
-  display: grid;
-  gap: 1rem;
-  padding: 1.4rem;
-  background-color: var(--panneau);
-  border-radius: 1.25rem;
-}
-
-.composer h3 {
-  font-size: 1.4rem;
-}
-
-.composer fieldset {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.composer legend {
-  padding: 0 0 0.35rem;
-  font-size: 0.95rem;
-}
-
-.choix {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  padding: 0.25rem;
-  background-color: var(--panneau);
-  border-radius: 2rem;
-}
-
-/* Le bouton radio reste utilisable au clavier mais n'est pas dessiné */
-.choix label {
-  position: relative;
-}
-
-.choix input {
-  position: absolute;
-  opacity: 0;
-}
-
-.choix span {
-  display: block;
-  padding: 0.5rem 0.2rem;
-  text-align: center;
-  border-radius: 2rem;
-  cursor: pointer;
-}
-
-.choix input:checked + span {
-  color: var(--sur-accent);
-  background-color: var(--accent);
-}
-
-.choix input:focus-visible + span {
-  outline: 3px solid var(--texte);
-}
-
-.supplement {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 0.6rem;
-  min-height: 2.4rem;
-  cursor: pointer;
-}
-
-.supplement input {
-  width: 1.2rem;
-  height: 1.2rem;
-  margin: 0;
-  accent-color: var(--accent);
-}
-
-.ajout {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.6rem;
-}
-
-.ajout .bouton {
-  padding: 0.6rem 1rem;
-  white-space: nowrap;
-}
-
-.quantite {
-  display: flex;
-  align-items: center;
-  border: 1px solid var(--accent);
-  border-radius: 2rem;
-}
-
-.quantite button {
-  width: 2.2rem;
-  height: 2.9rem;
-  padding: 0;
-  font: inherit;
-  font-size: 1.3rem;
-  color: inherit;
   background-color: transparent;
   border: 0;
-  border-radius: 2rem;
-  cursor: pointer;
+  border-bottom: 4px solid transparent;
 }
 
-.quantite output {
-  min-width: 1.2rem;
-  text-align: center;
+.filtres button:hover {
+  color: var(--encre);
 }
 
-/* ---------- Bandeau défilant ---------- */
-.bandeau {
-  display: flex;
-  overflow: hidden;
-  color: var(--rose);
-  background-color: var(--encre);
+.filtres button[aria-pressed="true"] {
+  font-weight: bold;
+  color: var(--encre);
+  border-color: var(--encre);
 }
 
-.bandeau p {
-  flex-shrink: 0;
-  margin: 0;
-  padding: 0.6rem 1rem;
-  font-family: var(--titres);
-  font-size: clamp(1.8rem, 4vw, 3rem);
-  word-spacing: 1.2em;
-  white-space: nowrap;
-  animation: defiler 28s linear infinite;
-}
-
-.bandeau span {
-  color: var(--blanc);
-}
-
-.bandeau:hover p {
-  animation-play-state: paused;
-}
-
-@keyframes defiler {
-  to {
-    transform: translateX(-100%);
-  }
-}
-
-/* ---------- Carte des plats ---------- */
-.carte {
-  padding: 5rem var(--marge);
-}
-
-.carte h3 {
-  margin: 2.5rem 0 1rem;
-  font-size: 1.8rem;
-}
-
-.grille-plats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.25rem;
-}
-
-.plat {
-  display: grid;
-  grid-template-rows: auto auto 1fr auto auto;
-  justify-items: start;
-  padding: 1.25rem;
-  color: var(--texte);
-  background-color: var(--fond);
-  border-radius: 1.5rem;
-  transform-style: preserve-3d;
-  transition: transform 0.5s;
-}
-
-.plat img {
-  width: 100%;
-  transition: transform 0.7s cubic-bezier(0.2, 1.3, 0.4, 1);
-}
-
-/* Au survol, la carte s'incline et le plat sort du cadre */
-.plat:hover {
-  transform: perspective(55rem) rotateX(10deg) rotateY(-8deg);
-}
-
-.plat:hover img {
-  transform: translateZ(5rem) translateY(-1rem) rotateY(16deg);
-}
-
-.plat h4 {
-  margin-top: 0.75rem;
-  font-size: 1.4rem;
-}
-
-.plat p {
-  margin: 0.4rem 0;
-}
-
-.plat .prix {
-  font-family: var(--titres);
-  font-size: 1.4rem;
-  color: var(--accent);
-}
-
-/* ---------- À propos ---------- */
-.a-propos {
-  display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: 2rem;
-  padding: 5rem var(--marge);
-  color: var(--texte);
-  background-color: var(--fond);
-  transition: background-color 0.8s;
-}
-
-.a-propos p {
-  max-width: 38rem;
-  margin: 0 0 1rem;
-  font-size: 1.2rem;
-}
-
-/* ---------- Réservation et commande ---------- */
-.reservation {
-  display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  gap: 4rem;
-  padding: 5rem var(--marge);
-}
-
-.reservation > * {
-  min-width: 0;
-}
-
-.reservation h3 {
-  margin-top: 2rem;
-  font-size: 1.5rem;
-}
-
-.liste-commande {
+/* ---------- Liste ---------- */
+.liste {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.liste-commande li {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
+.tache {
+  display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 0.7rem 0;
-  border-bottom: 1px solid #d8cfc9;
+  gap: 0.75rem;
+  min-height: var(--ligne);
 }
 
-.liste-commande small {
-  display: block;
-  color: #67564d;
+/* Nouvelle tâche : elle se déplie depuis son bord supérieur */
+.tache.nouvelle {
+  transform-origin: top;
+  animation: deplier 0.6s ease-out;
 }
 
-.liste-commande button {
-  padding: 0.4rem 0;
-  font: inherit;
-  color: var(--erreur);
+@keyframes deplier {
+  from {
+    opacity: 0;
+    transform: perspective(30rem) rotateX(-100deg);
+  }
+}
+
+/* Tâche supprimée : elle bascule et tombe */
+.tache.arrachee {
+  transform-origin: left top;
+  animation: tomber 0.6s ease-in forwards;
+  pointer-events: none;
+}
+
+@keyframes tomber {
+  40% {
+    transform: perspective(40rem) translateZ(6rem) rotateZ(8deg);
+  }
+
+  to {
+    opacity: 0;
+    transform: perspective(40rem) translateY(18rem) rotateX(-120deg) rotateZ(35deg);
+  }
+}
+
+/* Tâche cochée : la case fait un tour sur elle-même */
+.tache input[type="checkbox"]:checked {
+  animation: cocher 0.5s ease-out;
+}
+
+@keyframes cocher {
+  from {
+    transform: perspective(10rem) rotateY(-180deg);
+  }
+}
+
+.tache input[type="checkbox"] {
+  flex-shrink: 0;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin: 0;
+  accent-color: var(--encre);
+}
+
+.tache-texte {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tache.terminee .tache-texte {
+  color: #5c6178;
+  text-decoration: line-through;
+  text-decoration-color: var(--marge);
+  text-decoration-thickness: 2px;
+}
+
+.tache-edition {
+  flex: 1;
+  min-width: 0;
+  height: 2.4rem;
+  padding: 0 0.5rem;
+  border: 2px solid var(--encre);
+}
+
+.tache button {
+  padding: 0.4rem 0.2rem;
+  font-size: 0.95rem;
+  color: var(--encre);
   text-decoration: underline;
   background-color: transparent;
   border: 0;
-  cursor: pointer;
 }
 
-.total-commande {
-  font-family: var(--titres);
-  font-size: 1.5rem;
+.tache button:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
-.formulaire {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.25rem;
-  align-content: start;
-  align-items: start;
+.tache .supprimer {
+  color: #b0173f;
 }
 
-.champ {
-  display: grid;
-  gap: 0.3rem;
+.message-vide {
   margin: 0;
+  line-height: var(--ligne);
 }
 
-.champ-large,
-.confirmation {
-  grid-column: 1 / -1;
+footer {
+  padding-top: 1.5rem;
+  text-align: center;
 }
 
-.champ label {
-  font-weight: bold;
-}
-
-.champ input {
-  width: 100%;
-  min-height: 3rem;
-  padding: 0.6rem 0.9rem;
-  font: inherit;
-  color: inherit;
-  background-color: var(--blanc);
-  border: 1px solid var(--encre);
-  border-radius: 0.6rem;
-}
-
-.formulaire :focus-visible,
-.liste-commande :focus-visible,
-.carte :focus-visible {
-  outline-color: var(--encre);
-}
-
-.champ .invalide {
-  border: 2px solid var(--erreur);
-}
-
-.erreur {
-  color: var(--erreur);
-}
-
-.confirmation {
-  margin: 0;
-  font-weight: bold;
-}
-
-/* ---------- Pied de page ---------- */
-.pied {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2rem;
-  padding: 3rem var(--marge);
-  color: var(--blanc);
-  background-color: var(--encre);
-}
-
-.pied h2 {
-  margin-bottom: 0.75rem;
-  font-size: 1.4rem;
-  color: var(--rose);
-}
-
-.pied p,
-.pied address {
-  margin: 0;
-  font-style: normal;
-}
-
-.pied a {
+footer a {
   color: inherit;
 }
 
-.pied .mention {
-  grid-column: 1 / -1;
-}
-
-/* ---------- Notification ---------- */
-.notification {
-  position: fixed;
-  bottom: 1.5rem;
-  left: 50%;
-  z-index: 20;
-  max-width: calc(100% - 2rem);
-  margin: 0;
-  padding: 0.8rem 1.5rem;
-  color: var(--blanc);
-  background-color: var(--encre);
-  border: 1px solid var(--rose);
-  border-radius: 2rem;
-  visibility: hidden;
-  transform: translate(-50%, 6rem);
-  transition: transform 0.4s, visibility 0.4s;
-}
-
-.notification.visible {
-  visibility: visible;
-  transform: translate(-50%, 0);
-}
-
-/* ---------- Tablette ---------- */
-@media (max-width: 68rem) {
-  .vitrine {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .scene {
-    grid-column: 1 / -1;
-    order: -1;
-  }
-
-  .mot-japonais {
-    top: 16rem;
-    left: 50%;
-    order: -2;
-  }
-
-  .grille-plats {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .reservation {
-    grid-template-columns: 1fr;
-    gap: 2.5rem;
-  }
-}
-
-/* ---------- Mobile : menu hamburger ---------- */
-@media (max-width: 48rem) {
-  .barre {
-    gap: 0.75rem;
-  }
-
-  .bouton-commande {
-    min-height: 2.6rem;
-    padding: 0.4rem 1rem;
-    font-size: 0.95rem;
-  }
-
-  .bouton-menu {
-    display: grid;
-    gap: 0.35rem;
-    padding: 0.7rem 0.4rem;
-    background-color: transparent;
-    border: 0;
-    cursor: pointer;
-  }
-
-  .trait {
-    width: 1.7rem;
-    height: 2px;
-    background-color: var(--texte);
-    transition: transform 0.2s, opacity 0.2s;
-  }
-
-  /* Menu ouvert : les trois traits forment une croix */
-  .bouton-menu[aria-expanded="true"] .trait:nth-child(1) {
-    transform: translateY(calc(0.35rem + 2px)) rotate(45deg);
-  }
-
-  .bouton-menu[aria-expanded="true"] .trait:nth-child(2) {
-    opacity: 0;
-  }
-
-  .bouton-menu[aria-expanded="true"] .trait:nth-child(3) {
-    transform: translateY(calc(-0.35rem - 2px)) rotate(-45deg);
-  }
-
-  /* Le menu est caché tant que script.js n'ajoute pas la classe « ouvert » */
-  .menu {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    display: none;
-    background-color: var(--encre);
-    color: var(--blanc);
-  }
-
-  .menu.ouvert {
-    display: block;
-  }
-
-  .menu ul {
-    flex-direction: column;
-    gap: 0;
-  }
-
-  .menu a {
-    padding: 1rem 1.25rem;
-    border-bottom: 1px solid rgb(255 255 255 / 20%);
-  }
-
-  .vitrine,
-  .a-propos,
-  .pied {
-    grid-template-columns: 1fr;
-  }
-
-  .plateau {
-    width: min(78%, 22rem);
-  }
-
-  .mot-japonais {
-    top: 11rem;
-  }
-}
-
+/* ---------- Mobile : les boutons passent sous le texte ---------- */
 @media (max-width: 34rem) {
-  .grille-plats,
-  .formulaire {
-    grid-template-columns: 1fr;
+  .tache {
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
   }
 
-  .logo span {
-    display: none;
+  .tache-texte,
+  .tache-edition {
+    flex-basis: calc(100% - 2.2rem);
+    height: auto;
+    line-height: var(--ligne);
   }
 
-  .vignettes {
-    grid-template-columns: repeat(4, 1fr);
-    max-width: 16rem;
+  .tache button {
+    height: var(--ligne);
+  }
+
+  .tache .modifier {
+    margin-left: 2.15rem;
   }
 }
 
 /* Respecte le réglage « réduire les animations » du système */
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+  button::after {
+    transition: none;
   }
 
-  * {
-    animation: none !important;
-    transition: none !important;
+  .couverture {
+    display: none;
+  }
+
+  .tache.nouvelle,
+  .tache.arrachee,
+  .tache input[type="checkbox"]:checked {
+    animation: none;
   }
 }
