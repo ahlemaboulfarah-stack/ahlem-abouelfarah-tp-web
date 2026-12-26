@@ -1,0 +1,384 @@
+/* ---------- Couleurs d'un cahier : encre prune, marge rose ---------- */
+:root {
+  --encre: #8f2a55;
+  --texte: #23263a;
+  --lignes: #f6d5df;
+  --marge: #e87fa0;
+  --papier: #ffffff;
+  --bureau: #ffd9e4;
+  --couverture: #d9628a;
+  /* hauteur d'une ligne du cahier : toute la page est calée dessus */
+  --ligne: 3rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Sans cette règle, « display: flex » annulerait l'attribut hidden */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  padding: clamp(0.75rem, 4vw, 3rem);
+  font-family: Optima, Candara, "Noto Sans", "Segoe UI", sans-serif;
+  font-size: 1.1rem;
+  color: var(--texte);
+  background-color: var(--bureau);
+  overflow-x: clip;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid #b03565;
+  outline-offset: 2px;
+}
+
+/* ---------- Cahier en 3D ---------- */
+.cahier {
+  position: relative;
+  max-width: 44rem;
+  margin: 0 auto;
+  perspective: 110rem;
+}
+
+/* La couverture et la page tournent autour du bord gauche, comme une reliure */
+.couverture,
+.page-tournante {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transform-origin: left;
+  pointer-events: none;
+}
+
+.couverture {
+  border-radius: 0 1.25rem 1.25rem 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  font-size: clamp(2rem, 8vw, 3.5rem);
+  font-weight: bold;
+  text-align: center;
+  color: var(--papier);
+  background-color: var(--couverture);
+  /* « forwards » : la couverture garde l'état final, donc elle reste cachée */
+  animation: ouvrir-cahier 1.4s 0.5s ease-in-out forwards;
+}
+
+@keyframes ouvrir-cahier {
+  to {
+    visibility: hidden;
+    transform: rotateY(-175deg);
+  }
+}
+
+.feuille,
+.page-tournante {
+  background-color: var(--papier);
+  /* 1er dégradé : trait vertical de la marge ; 2e : lignes horizontales */
+  background-image:
+    linear-gradient(to right, transparent calc(100% - 2px), var(--marge) calc(100% - 2px)),
+    linear-gradient(to bottom, transparent calc(100% - 1px), var(--lignes) calc(100% - 1px));
+  background-size: clamp(2.5rem, 10vw, 5rem) 100%, 100% var(--ligne);
+  background-repeat: no-repeat, repeat;
+}
+
+/* Cachée au repos : script.js la montre pendant qu'elle tourne */
+.page-tournante {
+  visibility: hidden;
+}
+
+/* ---------- Feuille lignée avec sa marge ---------- */
+.feuille {
+  min-height: 80vh;
+  border-radius: 0 1.25rem 1.25rem 0;
+  box-shadow: 0 1rem 2.5rem rgb(176 53 101 / 25%);
+  padding: var(--ligne) clamp(1rem, 4vw, 2.5rem) var(--ligne) clamp(3.25rem, 12vw, 6rem);
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 9vw, 3.5rem);
+  line-height: calc(var(--ligne) * 1.5);
+  color: var(--encre);
+}
+
+.compteur {
+  margin: 0;
+  line-height: calc(var(--ligne) / 2);
+}
+
+/* Titre utile aux lecteurs d'écran, invisible à l'écran */
+.titre-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---------- Ajout d'une tâche ---------- */
+.ajout {
+  padding-top: var(--ligne);
+}
+
+.ajout label {
+  display: block;
+  font-weight: bold;
+  line-height: calc(var(--ligne) / 2);
+}
+
+.ajout-ligne {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.ajout-ligne input {
+  flex: 1;
+  border-radius: 1.5rem;
+  min-width: 0;
+  height: var(--ligne);
+  padding: 0 1.2rem;
+  background-color: var(--papier);
+  border: 2px solid var(--encre);
+}
+
+.ajout-ligne button {
+  height: var(--ligne);
+  padding: 0 1.25rem;
+  font-weight: bold;
+  color: #5a1f38;
+  background-image: linear-gradient(165deg, #fff7fa, #ffd3e0 45%, #f5abc3);
+  border: 1px solid #cf9f55;
+  border-radius: 2rem;
+}
+
+/* Bouton luxueux : filet intérieur et reflet qui passe au survol */
+.ajout-ligne button {
+  position: relative;
+  overflow: hidden;
+}
+
+.ajout-ligne button::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgb(207 159 85 / 60%);
+  border-radius: 2rem;
+}
+
+.ajout-ligne button::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 40%;
+  background-image: linear-gradient(to right, transparent, rgb(255 255 255 / 85%), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.7s;
+}
+
+.ajout-ligne button:hover::after {
+  left: 120%;
+}
+
+.erreur {
+  min-height: calc(var(--ligne) / 2);
+  margin: 0;
+  line-height: calc(var(--ligne) / 2);
+  color: #b0173f;
+}
+
+/* ---------- Filtres ---------- */
+.filtres {
+  display: flex;
+  gap: 1.25rem;
+  height: var(--ligne);
+}
+
+.filtres button {
+  padding: 0;
+  background-color: transparent;
+  border: 0;
+  border-bottom: 4px solid transparent;
+}
+
+.filtres button:hover {
+  color: var(--encre);
+}
+
+.filtres button[aria-pressed="true"] {
+  font-weight: bold;
+  color: var(--encre);
+  border-color: var(--encre);
+}
+
+/* ---------- Liste ---------- */
+.liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tache {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: var(--ligne);
+}
+
+/* Nouvelle tâche : elle se déplie depuis son bord supérieur */
+.tache.nouvelle {
+  transform-origin: top;
+  animation: deplier 0.6s ease-out;
+}
+
+@keyframes deplier {
+  from {
+    opacity: 0;
+    transform: perspective(30rem) rotateX(-100deg);
+  }
+}
+
+/* Tâche supprimée : elle bascule et tombe */
+.tache.arrachee {
+  transform-origin: left top;
+  animation: tomber 0.6s ease-in forwards;
+  pointer-events: none;
+}
+
+@keyframes tomber {
+  40% {
+    transform: perspective(40rem) translateZ(6rem) rotateZ(8deg);
+  }
+
+  to {
+    opacity: 0;
+    transform: perspective(40rem) translateY(18rem) rotateX(-120deg) rotateZ(35deg);
+  }
+}
+
+/* Tâche cochée : la case fait un tour sur elle-même */
+.tache input[type="checkbox"]:checked {
+  animation: cocher 0.5s ease-out;
+}
+
+@keyframes cocher {
+  from {
+    transform: perspective(10rem) rotateY(-180deg);
+  }
+}
+
+.tache input[type="checkbox"] {
+  flex-shrink: 0;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin: 0;
+  accent-color: var(--encre);
+}
+
+.tache-texte {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tache.terminee .tache-texte {
+  color: #5c6178;
+  text-decoration: line-through;
+  text-decoration-color: var(--marge);
+  text-decoration-thickness: 2px;
+}
+
+.tache-edition {
+  flex: 1;
+  min-width: 0;
+  height: 2.4rem;
+  padding: 0 0.5rem;
+  border: 2px solid var(--encre);
+}
+
+.tache button {
+  padding: 0.4rem 0.2rem;
+  font-size: 0.95rem;
+  color: var(--encre);
+  text-decoration: underline;
+  background-color: transparent;
+  border: 0;
+}
+
+.tache button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.tache .supprimer {
+  color: #b0173f;
+}
+
+.message-vide {
+  margin: 0;
+  line-height: var(--ligne);
+}
+
+footer {
+  padding-top: 1.5rem;
+  text-align: center;
+}
+
+footer a {
+  color: inherit;
+}
+
+/* ---------- Mobile : les boutons passent sous le texte ---------- */
+@media (max-width: 34rem) {
+  .tache {
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+  }
+
+  .tache-texte,
+  .tache-edition {
+    flex-basis: calc(100% - 2.2rem);
+    height: auto;
+    line-height: var(--ligne);
+  }
+
+  .tache button {
+    height: var(--ligne);
+  }
+
+  .tache .modifier {
+    margin-left: 2.15rem;
+  }
+}
+
+/* Respecte le réglage « réduire les animations » du système */
+@media (prefers-reduced-motion: reduce) {
+  button::after {
+    transition: none;
+  }
+
+  .couverture {
+    display: none;
+  }
+
+  .tache.nouvelle,
+  .tache.arrachee,
+  .tache input[type="checkbox"]:checked {
+    animation: none;
+  }
+}
