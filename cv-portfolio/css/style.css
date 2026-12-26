@@ -1,0 +1,676 @@
+/* ---------- Police (licence libre OFL, voir fonts/LICENSE.txt) ---------- */
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("../fonts/schibsted-grotesk-800.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+}
+
+/* ---------- Couleurs : thème clair par défaut ---------- */
+:root {
+  --fond: #fff0f4;
+  --surface: #ffffff;
+  --texte: #4a1a30;
+  --texte-doux: #7a4a60;
+  --accent: #b03565;
+  --texte-accent: #ffffff;
+  --rose: #ff9db8;
+  --mot: #cf3f78;
+  --or: #cf9f55;
+  --prune: #5a1f38;
+  --bordure: #f0c3d1;
+  --erreur: #b3182b;
+  --succes: #17663a;
+}
+
+/* Thème sombre : la classe est ajoutée sur <body> par script.js */
+body.sombre {
+  --mot: #ff9db8;
+  --fond: #2e1423;
+  --surface: #432135;
+  --texte: #fff0f4;
+  --texte-doux: #e6bccb;
+  --accent: #ffb3c9;
+  --texte-accent: #2e1423;
+  --bordure: #74475c;
+  --erreur: #ffadb6;
+  --succes: #93e0b0;
+}
+
+/* ---------- Base ---------- */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: "Trebuchet MS", "Segoe UI", Ubuntu, sans-serif;
+  line-height: 1.6;
+  color: var(--texte);
+  background-color: var(--fond);
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ---------- Navigation : barre flottante en bas ---------- */
+.navigation {
+  position: fixed;
+  right: 0;
+  bottom: 1rem;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: fit-content;
+  max-width: calc(100% - 1.5rem);
+  margin: 0 auto;
+  padding: 0.4rem;
+  background-color: #ffffff;
+  border: 1px solid var(--or);
+  border-radius: 2rem;
+  box-shadow: 0 0.8rem 2rem rgb(176 53 101 / 30%);
+}
+
+/* Sur petit écran, la liste défile horizontalement */
+.navigation-liens {
+  display: flex;
+  overflow-x: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.navigation-liens a {
+  display: block;
+  padding: 0.5rem 0.9rem;
+  white-space: nowrap;
+  color: var(--prune);
+  text-decoration: none;
+  border-radius: 2rem;
+}
+
+.navigation-liens a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+/* Section affichée à l'écran (attribut mis à jour par script.js) */
+.navigation-liens a[aria-current="true"] {
+  color: var(--prune);
+  background-image: linear-gradient(165deg, #fff7fa, #ffd3e0 45%, #f5abc3);
+  box-shadow: inset 0 0 0 1px var(--or);
+}
+
+.navigation :focus-visible {
+  outline-color: #b03565;
+  outline-offset: -3px;
+}
+
+.bouton-theme {
+  flex-shrink: 0;
+  padding: 0.5rem 0.9rem;
+  font: inherit;
+  color: var(--prune);
+  background-color: #fff0f4;
+  border: 1px solid var(--or);
+  border-radius: 2rem;
+  cursor: pointer;
+}
+
+/* ---------- Boutons luxueux ---------- */
+.bouton {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.95rem 2rem;
+  font: inherit;
+  font-weight: bold;
+  text-decoration: none;
+  color: var(--prune);
+  background-image: linear-gradient(165deg, #fff7fa, #ffd3e0 45%, #f5abc3);
+  border: 1px solid var(--or);
+  border-radius: 2.5rem;
+  box-shadow: 0 0.6rem 1.4rem rgb(176 53 101 / 28%);
+  cursor: pointer;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+/* Filet doré à l'intérieur du bouton */
+.bouton::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgb(207 159 85 / 60%);
+  border-radius: 2.5rem;
+}
+
+/* Reflet qui traverse le bouton au survol */
+.bouton::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 40%;
+  background-image: linear-gradient(to right, transparent, rgb(255 255 255 / 85%), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.7s;
+}
+
+.bouton:hover {
+  box-shadow: 0 1rem 2rem rgb(176 53 101 / 38%);
+  transform: translateY(-2px);
+}
+
+.bouton:hover::after {
+  left: 120%;
+}
+
+.bouton-clair {
+  background-image: linear-gradient(165deg, #ffffff, #fff6ee);
+}
+
+/* ---------- En-tête ---------- */
+.entete {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  align-items: center;
+  gap: 2rem;
+  overflow: hidden;
+  min-height: 100vh;
+  padding: 0 clamp(1.25rem, 7vw, 7rem) 5rem;
+}
+
+.accroche > * {
+  max-width: 36rem;
+}
+
+.nom {
+  margin: 0 0 1.25rem;
+  font-size: 1.15rem;
+  font-weight: bold;
+}
+
+h1 {
+  margin: 0;
+  font-family: "Schibsted Grotesk", "Trebuchet MS", sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.3rem, 5.2vw, 4.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+
+/* Le mot est seul sur sa ligne : le reste du titre ne bouge pas */
+.mot-anime {
+  display: block;
+  min-height: 1.1em;
+  color: var(--mot);
+}
+
+/* Curseur de machine à écrire */
+.mot-anime::after {
+  content: "";
+  display: inline-block;
+  width: 0.06em;
+  height: 0.85em;
+  margin-left: 0.06em;
+  vertical-align: -0.08em;
+  background-color: currentcolor;
+  animation: clignoter 1s steps(2) infinite;
+}
+
+@keyframes clignoter {
+  50% {
+    opacity: 0;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+/* Invisible à l'écran, mais lu par les lecteurs d'écran */
+.texte-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---------- Badge suspendu ---------- */
+.zone-badge {
+  align-self: start;
+  display: grid;
+  justify-items: center;
+}
+
+/* Le point d'accroche est en haut : tout tourne autour de lui.
+   --balancement et --etirement sont calculés par script.js */
+.pendule {
+  display: grid;
+  justify-items: center;
+  transform: rotate(var(--balancement, 0deg));
+  transform-origin: top center;
+}
+
+.cordon {
+  width: 2.1rem;
+  height: calc(clamp(5rem, 20vh, 12rem) + var(--etirement, 0px));
+  background-color: var(--rose);
+  /* motif du ruban : des bandes blanches répétées */
+  background-image: linear-gradient(45deg, transparent 35%, #ffffff 35% 65%, transparent 65%);
+  background-position: center;
+  background-size: 100% 3.2rem;
+  box-shadow: inset 0.35rem 0 0 rgb(255 255 255 / 35%);
+}
+
+.attache {
+  position: relative;
+  z-index: 1;
+  width: 1.5rem;
+  height: 2.6rem;
+  margin: -0.2rem 0 -0.9rem;
+  background-image: linear-gradient(to right, #8f6f35, #ffe9b8 45%, #a8854a);
+  border-radius: 0.3rem 0.3rem 0.8rem 0.8rem;
+}
+
+.badge {
+  position: relative;
+  width: clamp(13.5rem, 21vw, 18rem);
+  aspect-ratio: 5 / 7;
+  transform: perspective(60rem) rotateY(calc(var(--retournement, 0deg) + var(--torsion, 0deg)));
+  transform-style: preserve-3d;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.badge.saisi {
+  cursor: grabbing;
+}
+
+.cote-badge {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 1.9rem 1.2rem 1.2rem;
+  border-radius: 1rem;
+  box-shadow: 0 1.2rem 2.5rem rgb(176 53 101 / 28%);
+  backface-visibility: hidden;
+}
+
+.cote-badge p {
+  margin: 0;
+}
+
+.recto {
+  color: var(--prune);
+  background-color: #ffffff;
+}
+
+.recto img {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  object-fit: cover;
+  /* la photo a un fond transparent : on voit ce dégradé rose derrière */
+  background-image: linear-gradient(165deg, #fff0f4, #ffb9cf);
+  border-radius: 0.5rem;
+}
+
+.verso {
+  color: #ffffff;
+  background-color: #b03565;
+  transform: rotateY(180deg);
+}
+
+.badge-nom,
+.badge-role {
+  font-family: "Schibsted Grotesk", "Trebuchet MS", sans-serif;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.badge-nom {
+  font-size: 1.35rem;
+}
+
+.verso .badge-nom {
+  font-size: 1.7rem;
+}
+
+.badge-role {
+  font-size: 1.1rem;
+}
+
+.bouton-badge {
+  margin-top: 1.5rem;
+  padding: 0.4rem 0;
+  font: inherit;
+  color: var(--texte);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  background-color: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+/* ---------- Inclinaison 3D des cartes ----------
+   script.js calcule --rotation-x et --rotation-y selon la souris */
+[data-inclinaison] {
+  transform: perspective(50rem) rotateX(var(--rotation-x, 0deg)) rotateY(var(--rotation-y, 0deg));
+  transition: transform 0.25s ease-out;
+}
+
+/* ---------- Sections : titre à gauche, contenu à droite ---------- */
+.section {
+  display: grid;
+  grid-template-columns: 1fr 2.5fr;
+  gap: 1.5rem 3rem;
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem;
+  border-top: 2px solid var(--texte);
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
+h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.contenu {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.etape {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 1rem;
+}
+
+.etape + .etape {
+  margin-top: 1.75rem;
+}
+
+.etape p {
+  margin: 0;
+}
+
+.periode {
+  color: var(--texte-doux);
+}
+
+/* ---------- Compétences : cube en 3D ---------- */
+.commandes-cube {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.commandes-cube button {
+  padding: 0.5rem 1rem;
+  font: inherit;
+  color: var(--texte);
+  background-color: transparent;
+  border: 1px solid var(--or);
+  border-radius: 2rem;
+  cursor: pointer;
+}
+
+.commandes-cube button[aria-pressed="true"] {
+  color: var(--prune);
+  background-image: linear-gradient(165deg, #fff7fa, #ffd3e0 45%, #f5abc3);
+  box-shadow: inset 0 0 0 1px var(--or);
+}
+
+.scene-cube {
+  --cote: clamp(14rem, 62vw, 21rem);
+  display: grid;
+  place-items: center;
+  padding: 3rem 0;
+  overflow: hidden;
+  perspective: 75rem;
+}
+
+/* --angle est modifié par script.js ; le cube recule d'un demi-côté
+   pour que sa face avant garde sa taille normale */
+.cube {
+  --angle: 0deg;
+  position: relative;
+  width: var(--cote);
+  height: 23rem;
+  transform: translateZ(calc(var(--cote) / -2)) rotateX(-8deg) rotateY(var(--angle));
+  transform-style: preserve-3d;
+  transition: transform 0.9s cubic-bezier(0.3, 1.3, 0.5, 1);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+/* Pendant le glissement, le cube suit le doigt sans retard */
+.cube.saisi {
+  cursor: grabbing;
+  transition: none;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  padding: 1.5rem;
+  color: var(--prune);
+  border: 2px solid var(--or);
+}
+
+/* Chaque face est tournée d'un quart de tour, puis poussée vers l'extérieur */
+.face:nth-child(1) {
+  background-color: #ffc4d3;
+  transform: rotateY(0deg) translateZ(calc(var(--cote) / 2));
+}
+
+.face:nth-child(2) {
+  background-color: #ffe7cf;
+  transform: rotateY(90deg) translateZ(calc(var(--cote) / 2));
+}
+
+.face:nth-child(3) {
+  background-color: #ffffff;
+  transform: rotateY(180deg) translateZ(calc(var(--cote) / 2));
+}
+
+.face:nth-child(4) {
+  background-color: #ecd3f3;
+  transform: rotateY(270deg) translateZ(calc(var(--cote) / 2));
+}
+
+.face h3 {
+  font-size: 1.4rem;
+}
+
+.face ul {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.face li {
+  padding: 0.3rem 0;
+}
+
+.aide {
+  margin: 0;
+  color: var(--texte-doux);
+}
+
+/* ---------- Projets ---------- */
+.grille-projets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+  margin: 0.75rem 0 2rem;
+}
+
+.projet {
+  padding: 1.25rem;
+  background-color: var(--surface);
+}
+
+.projet h4 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.projet p {
+  margin: 0.4rem 0 0;
+}
+
+/* ---------- Coordonnées ---------- */
+address {
+  margin-bottom: 1.5rem;
+  font-style: normal;
+}
+
+/* ---------- Formulaire ---------- */
+.champ {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0 0 1.1rem;
+}
+
+.champ label {
+  font-weight: bold;
+}
+
+.champ input,
+.champ textarea {
+  width: 100%;
+  padding: 0.7rem;
+  font: inherit;
+  color: var(--texte);
+  background-color: var(--surface);
+  border: 1px solid var(--texte-doux);
+}
+
+.champ textarea {
+  resize: vertical;
+}
+
+.champ .invalide {
+  border: 2px solid var(--erreur);
+}
+
+.erreur {
+  color: var(--erreur);
+}
+
+.confirmation {
+  font-weight: bold;
+  color: var(--succes);
+}
+
+/* ---------- Pied de page et retour en haut ---------- */
+.pied {
+  padding: 2rem 1.25rem 7rem;
+  text-align: center;
+}
+
+.bouton-haut {
+  position: fixed;
+  right: 1rem;
+  bottom: 1.1rem;
+  z-index: 9;
+  padding: 0.7rem 1.2rem;
+  font: inherit;
+  color: var(--prune);
+  background-color: #ffffff;
+  border: 1px solid var(--or);
+  border-radius: 2rem;
+  cursor: pointer;
+}
+
+/* ---------- Tablette ---------- */
+@media (max-width: 64rem) {
+  /* le bouton remonte pour ne pas toucher la barre flottante */
+  .bouton-haut {
+    bottom: 5rem;
+  }
+}
+
+@media (max-width: 48rem) {
+  .section,
+  .entete {
+    grid-template-columns: 1fr;
+  }
+
+  .entete {
+    min-height: 0;
+    padding-bottom: 3rem;
+  }
+
+  .zone-badge {
+    order: -1;
+  }
+
+  .cordon {
+    height: calc(4rem + var(--etirement, 0px));
+  }
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 36rem) {
+  .etape {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+
+  .face {
+    padding: 1rem;
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+}
+
+/* Respecte le réglage « réduire les animations » du système */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .mot-anime::after {
+    animation: none;
+  }
+
+  .bouton,
+  .bouton::after,
+  .cube,
+  [data-inclinaison] {
+    transition: none;
+  }
+}
