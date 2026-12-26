@@ -1,208 +1,266 @@
-// Clé utilisée pour enregistrer les tâches dans le navigateur
-const CLE_STOCKAGE = "todo-taches";
+// ---------- Données ----------
+// « facteur » = combien vaut 1 unité dans l'unité de référence de la catégorie
+// Références : le mètre, le kilogramme et le dinar tunisien
+const CATEGORIES = {
+  longueur: {
+    unites: {
+      mm: { nom: "Millimètre (mm)", symbole: "mm", facteur: 0.001 },
+      cm: { nom: "Centimètre (cm)", symbole: "cm", facteur: 0.01 },
+      m: { nom: "Mètre (m)", symbole: "m", facteur: 1 },
+      km: { nom: "Kilomètre (km)", symbole: "km", facteur: 1000 },
+      pouce: { nom: "Pouce (in)", symbole: "in", facteur: 0.0254 },
+      pied: { nom: "Pied (ft)", symbole: "ft", facteur: 0.3048 },
+      mile: { nom: "Mile (mi)", symbole: "mi", facteur: 1609.344 },
+    },
+    depart: "km",
+    arrivee: "mile",
+  },
+  masse: {
+    unites: {
+      mg: { nom: "Milligramme (mg)", symbole: "mg", facteur: 0.000001 },
+      g: { nom: "Gramme (g)", symbole: "g", facteur: 0.001 },
+      kg: { nom: "Kilogramme (kg)", symbole: "kg", facteur: 1 },
+      tonne: { nom: "Tonne (t)", symbole: "t", facteur: 1000 },
+      once: { nom: "Once (oz)", symbole: "oz", facteur: 0.028349523125 },
+      livre: { nom: "Livre (lb)", symbole: "lb", facteur: 0.45359237 },
+    },
+    depart: "kg",
+    arrivee: "livre",
+  },
+  // Les températures n'ont pas de facteur : elles utilisent des formules
+  temperature: {
+    unites: {
+      celsius: { nom: "Celsius (°C)", symbole: "°C" },
+      fahrenheit: { nom: "Fahrenheit (°F)", symbole: "°F" },
+      kelvin: { nom: "Kelvin (K)", symbole: "K" },
+    },
+    depart: "celsius",
+    arrivee: "fahrenheit",
+  },
+  // Taux du 24 décembre 2026, en dinars pour 1 unité de la devise
+  devise: {
+    unites: {
+      TND: { nom: "Dinar tunisien (TND)", symbole: "TND", facteur: 1 },
+      EUR: { nom: "Euro (EUR)", symbole: "EUR", facteur: 3.3263 },
+      USD: { nom: "Dollar américain (USD)", symbole: "USD", facteur: 3.14 },
+    },
+    depart: "EUR",
+    arrivee: "TND",
+  },
+};
 
-const DUREE_CHUTE = 600; // en millisecondes, comme l'animation CSS « tomber »
-const DUREE_PAGE = 800;
-const animationsReduites = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ZERO_ABSOLU = -273.15; // en degrés Celsius
 
-const formulaire = document.getElementById("formulaire-tache");
-const champTache = document.getElementById("nouvelle-tache");
-const erreurTache = document.getElementById("erreur-tache");
-const liste = document.getElementById("liste-taches");
+// Nombre écrit avec un point ou une virgule, par exemple 12, -4.5 ou 3,75
+const FORMAT_NOMBRE = /^[+-]?\d+([.,]\d+)?$/;
+
+// ---------- Éléments de la page ----------
+const formulaire = document.getElementById("formulaire-conversion");
+const boutonsCategorie = document.querySelectorAll('input[name="categorie"]');
+const champValeur = document.getElementById("valeur");
+const listeDepart = document.getElementById("unite-depart");
+const listeArrivee = document.getElementById("unite-arrivee");
+const zoneResultat = document.getElementById("resultat");
 const compteur = document.getElementById("compteur");
-const messageVide = document.getElementById("message-vide");
-const pageTournante = document.getElementById("page-tournante");
-const boutonsFiltre = document.querySelectorAll("[data-filtre]");
+const animationsReduites = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const zoneErreur = document.getElementById("erreur-valeur");
+const noteDevise = document.getElementById("note-devise");
 
-// Une tâche est un objet : { id, texte, terminee }
-let taches = chargerTaches();
-let filtreActif = "toutes";
-
-// ---------- Sauvegarde ----------
-// localStorage ne garde que du texte : on convertit le tableau avec JSON
-function chargerTaches() {
-  const sauvegarde = localStorage.getItem(CLE_STOCKAGE);
-  return sauvegarde ? JSON.parse(sauvegarde) : [];
+// ---------- Calculs ----------
+function versCelsius(valeur, unite) {
+  if (unite === "fahrenheit") {
+    return ((valeur - 32) * 5) / 9;
+  }
+  if (unite === "kelvin") {
+    return valeur + ZERO_ABSOLU;
+  }
+  return valeur;
 }
 
-function enregistrerTaches() {
-  localStorage.setItem(CLE_STOCKAGE, JSON.stringify(taches));
+function depuisCelsius(celsius, unite) {
+  if (unite === "fahrenheit") {
+    return (celsius * 9) / 5 + 32;
+  }
+  if (unite === "kelvin") {
+    return celsius - ZERO_ABSOLU;
+  }
+  return celsius;
 }
 
-function enregistrerEtAfficher() {
-  enregistrerTaches();
-  afficherTaches();
+function convertir(valeur, categorie, depart, arrivee) {
+  if (categorie === "temperature") {
+    return depuisCelsius(versCelsius(valeur, depart), arrivee);
+  }
+  // On passe par l'unité de référence : départ -> référence -> arrivée
+  const unites = CATEGORIES[categorie].unites;
+  return (valeur * unites[depart].facteur) / unites[arrivee].facteur;
 }
 
-// ---------- Actions ----------
-function ajouterTache(texte) {
-  const id = Date.now();
-  taches.push({ id: id, texte: texte, terminee: false });
-  enregistrerEtAfficher();
-  // « ?. » : la tâche n'est pas dans la page si le filtre « Terminées » est actif
-  document.getElementById("tache-" + id)?.parentElement.classList.add("nouvelle");
+// Arrondi à 4 décimales, ou à 4 chiffres utiles pour les très petits nombres
+function formaterNombre(nombre) {
+  const arrondi = Number(nombre.toFixed(12)); // retire les erreurs de calcul du type 0,30000000000000004
+  const estPetit = arrondi !== 0 && Math.abs(arrondi) < 1;
+  const options = estPetit ? { maximumSignificantDigits: 4 } : { maximumFractionDigits: 4 };
+  return arrondi.toLocaleString("fr-FR", options);
 }
 
-function basculerTache(tache) {
-  tache.terminee = !tache.terminee;
-  enregistrerEtAfficher();
+// Renvoie le texte de l'erreur, ou "" si la valeur est correcte
+function verifierValeur(texte, categorie, depart) {
+  if (texte === "") {
+    return "Entrez une valeur à convertir.";
+  }
+  if (!FORMAT_NOMBRE.test(texte)) {
+    return "Entrez un nombre, par exemple 12,5.";
+  }
+
+  const valeur = lireNombre(texte);
+  if (categorie === "temperature") {
+    return versCelsius(valeur, depart) < ZERO_ABSOLU
+      ? "Cette température est sous le zéro absolu (−273,15 °C)."
+      : "";
+  }
+  return valeur < 0 ? "Entrez une valeur positive." : "";
 }
 
-function supprimerTache(tache, element) {
-  taches = taches.filter((autre) => autre.id !== tache.id);
-  enregistrerTaches();
-  champTache.focus({ preventScroll: true });
-
-  // La ligne tombe d'abord, puis elle est retirée de la page
-  element.classList.add("arrachee");
-  setTimeout(() => {
-    element.remove();
-    afficherEtat();
-  }, animationsReduites ? 0 : DUREE_CHUTE);
-}
-
-// Remplace le texte de la tâche par un champ de saisie, puis le remet à la fin
-function modifierTache(tache, element) {
-  const texte = element.querySelector(".tache-texte");
-  const boutonModifier = element.querySelector(".modifier");
-  const champ = document.createElement("input");
-  champ.type = "text";
-  champ.maxLength = 120;
-  champ.value = tache.texte;
-  champ.className = "tache-edition";
-  champ.setAttribute("aria-label", "Modifier la tâche");
-
-  champ.addEventListener("keydown", (evenement) => {
-    if (evenement.key === "Escape") {
-      champ.value = tache.texte; // Échap : on revient à l'ancien texte
-    }
-    if (evenement.key === "Enter" || evenement.key === "Escape") {
-      champ.blur(); // quitter le champ déclenche l'enregistrement ci-dessous
-    }
-  });
-
-  champ.addEventListener("blur", () => {
-    // Un texte vide est refusé : la tâche garde alors son ancien texte
-    tache.texte = champ.value.trim() || tache.texte;
-    enregistrerTaches();
-    texte.textContent = tache.texte;
-    champ.replaceWith(texte);
-    boutonModifier.disabled = false;
-  });
-
-  texte.replaceWith(champ);
-  boutonModifier.disabled = true;
-  champ.focus();
+function lireNombre(texte) {
+  return Number(texte.replace(",", "."));
 }
 
 // ---------- Affichage ----------
-function creerBouton(nom, classe, idTexte, action) {
-  const bouton = document.createElement("button");
-  bouton.type = "button";
-  bouton.className = classe;
-  bouton.textContent = nom;
-  // Le lecteur d'écran lit aussi le texte de la tâche concernée
-  bouton.setAttribute("aria-describedby", idTexte);
-  bouton.addEventListener("click", action);
-  return bouton;
+function lireCategorie() {
+  return document.querySelector('input[name="categorie"]:checked').value;
 }
 
-function creerElementTache(tache) {
-  const element = document.createElement("li");
-  element.className = "tache";
-  element.classList.toggle("terminee", tache.terminee);
+function remplirListe(liste, unites, uniteChoisie) {
+  const options = Object.keys(unites).map((code) => new Option(unites[code].nom, code));
+  liste.replaceChildren(...options);
+  liste.value = uniteChoisie;
+}
 
-  const caseACocher = document.createElement("input");
-  caseACocher.type = "checkbox";
-  caseACocher.id = "tache-" + tache.id;
-  caseACocher.checked = tache.terminee;
-  caseACocher.addEventListener("change", () => {
-    basculerTache(tache);
-    // La liste vient d'être recréée : on remet le focus sur la même case
-    document.getElementById("tache-" + tache.id)?.focus();
+// Un rouleau porte les chiffres de 0 à 9 ; la variable --chiffre choisit celui de devant
+function creerRouleau() {
+  const fenetre = document.createElement("span");
+  const rouleau = document.createElement("span");
+  fenetre.className = "fenetre";
+  rouleau.className = "rouleau";
+  rouleau.style.setProperty("--chiffre", 0);
+
+  for (let chiffre = 0; chiffre <= 9; chiffre += 1) {
+    const face = document.createElement("span");
+    face.textContent = chiffre;
+    face.style.setProperty("--position", chiffre);
+    rouleau.append(face);
+  }
+  fenetre.append(rouleau);
+  return fenetre;
+}
+
+function creerSeparateur(caractere) {
+  const separateur = document.createElement("span");
+  separateur.className = "separateur";
+  separateur.textContent = caractere;
+  return separateur;
+}
+
+function afficherCompteur(nombre, symbole) {
+  const caracteres = [...nombre];
+  // La « forme » remplace chaque chiffre par 0 : « 41,57 » devient « 00,00 »
+  const forme = nombre.replace(/\d/g, "0") + symbole;
+
+  // On ne recrée les rouleaux que si la forme change, sinon ils tournent simplement
+  if (compteur.dataset.forme !== forme) {
+    const elements = caracteres.map((caractere) =>
+      /\d/.test(caractere) ? creerRouleau() : creerSeparateur(caractere)
+    );
+    const zoneSymbole = document.createElement("span");
+    zoneSymbole.className = "symbole";
+    zoneSymbole.textContent = symbole;
+    compteur.replaceChildren(...elements, zoneSymbole);
+    compteur.classList.toggle("long", caracteres.length > 7);
+    compteur.dataset.forme = forme;
+    compteur.getBoundingClientRect(); // force l'affichage à 0 avant de lancer la rotation
+  }
+
+  const chiffres = caracteres.filter((caractere) => /\d/.test(caractere));
+  compteur.querySelectorAll(".rouleau").forEach((rouleau, position) => {
+    rouleau.style.setProperty("--chiffre", chiffres[position]);
   });
-
-  // textContent (et non innerHTML) : le texte saisi n'est jamais lu comme du HTML
-  const texte = document.createElement("label");
-  texte.id = "texte-" + tache.id;
-  texte.className = "tache-texte";
-  texte.htmlFor = caseACocher.id;
-  texte.textContent = tache.texte;
-
-  element.append(
-    caseACocher,
-    texte,
-    creerBouton("Modifier", "modifier", texte.id, () => modifierTache(tache, element)),
-    creerBouton("Supprimer", "supprimer", texte.id, () => supprimerTache(tache, element))
-  );
-  return element;
 }
 
-function filtrerTaches() {
-  if (filtreActif === "actives") {
-    return taches.filter((tache) => !tache.terminee);
-  }
-  if (filtreActif === "terminees") {
-    return taches.filter((tache) => tache.terminee);
-  }
-  return taches;
+function viderCompteur() {
+  compteur.replaceChildren();
+  delete compteur.dataset.forme;
 }
 
-function afficherTaches() {
-  liste.replaceChildren(...filtrerTaches().map(creerElementTache));
-  afficherEtat();
-}
-
-// Met à jour le compteur et le message affiché quand la liste est vide
-function afficherEtat() {
-  const restantes = taches.filter((tache) => !tache.terminee).length;
-  compteur.textContent =
-    restantes > 1 ? restantes + " tâches restantes" : restantes + " tâche restante";
-
-  messageVide.hidden = filtrerTaches().length > 0;
-  messageVide.textContent =
-    taches.length === 0 ? "Écrivez votre première tâche ci-dessus." : "Aucune tâche dans ce filtre.";
-}
-
-// Une feuille blanche se tourne et découvre la nouvelle liste
-function tournerPage() {
+// Les deux listes d'unités font un demi-tour quand leur contenu change
+function retournerListes() {
   if (animationsReduites) {
     return;
   }
-  pageTournante.animate(
-    [
-      { visibility: "visible", transform: "rotateY(0deg)" },
-      { visibility: "visible", transform: "rotateY(-175deg)" },
-    ],
-    { duration: DUREE_PAGE, easing: "ease-in-out" }
-  );
+  [listeDepart, listeArrivee].forEach((liste) => {
+    liste.animate(
+      [
+        { transform: "perspective(30rem) rotateX(180deg)" },
+        { transform: "perspective(30rem) rotateX(0deg)" },
+      ],
+      { duration: 500, easing: "ease-out" }
+    );
+  });
 }
 
-// ---------- Événements ----------
-// « submit » se déclenche avec le bouton Ajouter et avec la touche Entrée
-formulaire.addEventListener("submit", (evenement) => {
-  evenement.preventDefault();
-  const texte = champTache.value.trim();
+function changerCategorie() {
+  const categorie = lireCategorie();
+  const { unites, depart, arrivee } = CATEGORIES[categorie];
+  remplirListe(listeDepart, unites, depart);
+  remplirListe(listeArrivee, unites, arrivee);
+  noteDevise.hidden = categorie !== "devise";
+  afficherResultat();
+}
 
-  if (texte === "") {
-    erreurTache.textContent = "Écrivez une tâche avant de l'ajouter.";
-    champTache.focus();
+function afficherResultat() {
+  const categorie = lireCategorie();
+  const depart = listeDepart.value;
+  const arrivee = listeArrivee.value;
+  const texte = champValeur.value.replace(/\s/g, ""); // accepte « 1 000 »
+  const erreur = verifierValeur(texte, categorie, depart);
+
+  zoneErreur.textContent = erreur;
+  champValeur.classList.toggle("invalide", erreur !== "");
+  champValeur.setAttribute("aria-invalid", erreur !== "");
+
+  if (erreur !== "") {
+    zoneResultat.textContent = "";
+    viderCompteur();
     return;
   }
 
-  erreurTache.textContent = "";
-  ajouterTache(texte);
-  champTache.value = "";
-  champTache.focus();
-});
+  const resultat = convertir(lireNombre(texte), categorie, depart, arrivee);
+  const symbole = CATEGORIES[categorie].unites[arrivee].symbole;
+  const nombre = formaterNombre(resultat);
+  zoneResultat.textContent = nombre + " " + symbole;
+  afficherCompteur(nombre, symbole);
+}
 
-boutonsFiltre.forEach((bouton) => {
-  bouton.addEventListener("click", () => {
-    filtreActif = bouton.dataset.filtre;
-    boutonsFiltre.forEach((autre) => autre.setAttribute("aria-pressed", autre === bouton));
-    afficherTaches();
-    tournerPage();
+// ---------- Événements ----------
+boutonsCategorie.forEach((bouton) => {
+  bouton.addEventListener("change", () => {
+    changerCategorie();
+    retournerListes();
   });
 });
+champValeur.addEventListener("input", afficherResultat); // à chaque caractère tapé
+listeDepart.addEventListener("change", afficherResultat);
+listeArrivee.addEventListener("change", afficherResultat);
 
-afficherTaches();
+document.getElementById("bouton-inverser").addEventListener("click", () => {
+  const ancienDepart = listeDepart.value;
+  listeDepart.value = listeArrivee.value;
+  listeArrivee.value = ancienDepart;
+  retournerListes();
+  afficherResultat();
+});
+
+// La touche Entrée ne doit pas recharger la page
+formulaire.addEventListener("submit", (evenement) => evenement.preventDefault());
+
+changerCategorie();

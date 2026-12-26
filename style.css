@@ -1,43 +1,62 @@
-/* ---------- Couleurs d'un cahier : encre prune, marge rose ---------- */
+/* ---------- Couleurs : une règle graduée rose ---------- */
 :root {
-  --encre: #8f2a55;
-  --texte: #23263a;
-  --lignes: #f6d5df;
-  --marge: #e87fa0;
-  --papier: #ffffff;
-  --bureau: #ffd9e4;
-  --couverture: #d9628a;
-  /* hauteur d'une ligne du cahier : toute la page est calée dessus */
-  --ligne: 3rem;
+  --rose: #ffc4d6;
+  --prune: #4a1a30;
+  --blanc: #ffffff;
+  --gris: #7a4a60;
+  --erreur: #b01e1e;
 }
 
 * {
   box-sizing: border-box;
 }
 
-/* Sans cette règle, « display: flex » annulerait l'attribut hidden */
-[hidden] {
-  display: none !important;
-}
-
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   margin: 0;
-  padding: clamp(0.75rem, 4vw, 3rem);
-  font-family: Optima, Candara, "Noto Sans", "Segoe UI", sans-serif;
-  font-size: 1.1rem;
-  color: var(--texte);
-  background-color: var(--bureau);
-  overflow-x: clip;
+  font-family: "Franklin Gothic Medium", "Arial Narrow", "Liberation Sans Narrow", Arial, sans-serif;
+  font-size: 1.15rem;
+  line-height: 1.4;
+  color: var(--prune);
+  background-color: var(--blanc);
 }
 
-button,
-input {
-  font: inherit;
-  color: inherit;
+/* Bandeau en forme de règle : deux dégradés répétés dessinent
+   les grandes graduations (tous les 5 rem) et les petites (tous les 1 rem) */
+header {
+  padding: 1.5rem clamp(1.25rem, 6vw, 5rem) 4rem;
+  background-color: var(--rose);
+  background-image:
+    linear-gradient(to right, var(--prune) 3px, transparent 3px),
+    linear-gradient(to right, var(--prune) 1px, transparent 1px);
+  background-size: 5rem 2.6rem, 1rem 1.4rem;
+  background-position: left bottom;
+  background-repeat: repeat-x;
 }
 
-button {
-  cursor: pointer;
+h1 {
+  margin: 0;
+  font-size: clamp(2.6rem, 9vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+main {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2rem, 6vw, 5rem);
+  align-items: start;
+  width: 100%;
+  max-width: 80rem;
+  padding: 3rem clamp(1.25rem, 6vw, 5rem);
+}
+
+form,
+.resultat {
+  min-width: 0;
 }
 
 :focus-visible {
@@ -45,133 +64,106 @@ button {
   outline-offset: 2px;
 }
 
-/* ---------- Cahier en 3D ---------- */
-.cahier {
-  position: relative;
-  max-width: 44rem;
-  margin: 0 auto;
-  perspective: 110rem;
-}
-
-/* La couverture et la page tournent autour du bord gauche, comme une reliure */
-.couverture,
-.page-tournante {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  transform-origin: left;
-  pointer-events: none;
-}
-
-.couverture {
-  border-radius: 0 1.25rem 1.25rem 0;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-  font-size: clamp(2rem, 8vw, 3.5rem);
-  font-weight: bold;
-  text-align: center;
-  color: var(--papier);
-  background-color: var(--couverture);
-  /* « forwards » : la couverture garde l'état final, donc elle reste cachée */
-  animation: ouvrir-cahier 1.4s 0.5s ease-in-out forwards;
-}
-
-@keyframes ouvrir-cahier {
-  to {
-    visibility: hidden;
-    transform: rotateY(-175deg);
-  }
-}
-
-.feuille,
-.page-tournante {
-  background-color: var(--papier);
-  /* 1er dégradé : trait vertical de la marge ; 2e : lignes horizontales */
-  background-image:
-    linear-gradient(to right, transparent calc(100% - 2px), var(--marge) calc(100% - 2px)),
-    linear-gradient(to bottom, transparent calc(100% - 1px), var(--lignes) calc(100% - 1px));
-  background-size: clamp(2.5rem, 10vw, 5rem) 100%, 100% var(--ligne);
-  background-repeat: no-repeat, repeat;
-}
-
-/* Cachée au repos : script.js la montre pendant qu'elle tourne */
-.page-tournante {
-  visibility: hidden;
-}
-
-/* ---------- Feuille lignée avec sa marge ---------- */
-.feuille {
-  min-height: 80vh;
-  border-radius: 0 1.25rem 1.25rem 0;
-  box-shadow: 0 1rem 2.5rem rgb(176 53 101 / 25%);
-  padding: var(--ligne) clamp(1rem, 4vw, 2.5rem) var(--ligne) clamp(3.25rem, 12vw, 6rem);
-}
-
-h1 {
-  margin: 0;
-  font-size: clamp(2.5rem, 9vw, 3.5rem);
-  line-height: calc(var(--ligne) * 1.5);
-  color: var(--encre);
-}
-
-.compteur {
-  margin: 0;
-  line-height: calc(var(--ligne) / 2);
-}
-
-/* Titre utile aux lecteurs d'écran, invisible à l'écran */
-.titre-cache {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
-/* ---------- Ajout d'une tâche ---------- */
-.ajout {
-  padding-top: var(--ligne);
-}
-
-.ajout label {
-  display: block;
-  font-weight: bold;
-  line-height: calc(var(--ligne) / 2);
-}
-
-.ajout-ligne {
+/* ---------- Catégories : boutons radio présentés comme des onglets ---------- */
+.categories {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
+  margin: 0 0 1.75rem;
+  padding: 0;
+  border: 0;
 }
 
-.ajout-ligne input {
-  flex: 1;
-  border-radius: 1.5rem;
-  min-width: 0;
-  height: var(--ligne);
-  padding: 0 1.2rem;
-  background-color: var(--papier);
-  border: 2px solid var(--encre);
+.categories legend {
+  padding: 0 0 0.5rem;
 }
 
-.ajout-ligne button {
-  height: var(--ligne);
-  padding: 0 1.25rem;
-  font-weight: bold;
+/* Le bouton radio reste utilisable au clavier mais n'est pas dessiné */
+.categories input {
+  position: absolute;
+  opacity: 0;
+}
+
+.categories span {
+  display: block;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--prune);
+  border-radius: 2rem;
+  cursor: pointer;
+}
+
+.categories span:hover {
+  background-color: #ffe6ee;
+}
+
+.categories input:checked + span {
+  color: var(--rose);
+  background-color: var(--prune);
+}
+
+.categories input:focus-visible + span {
+  outline: 3px solid #b03565;
+  outline-offset: 2px;
+}
+
+/* ---------- Champs ---------- */
+.champ {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+}
+
+.champ input,
+.champ select {
+  width: 100%;
+  height: 3.25rem;
+  padding: 0 0.75rem;
+  font: inherit;
+  color: inherit;
+  background-color: var(--blanc);
+  border: 2px solid var(--prune);
+  border-radius: 1rem;
+}
+
+.champ input {
+  font-size: 1.6rem;
+}
+
+.champ .invalide {
+  border-color: var(--erreur);
+}
+
+.erreur {
+  min-height: 1.6rem;
+  color: var(--erreur);
+}
+
+.unites {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0.75rem;
+  align-items: end;
+  margin-top: 0.75rem;
+}
+
+.unites button {
+  height: 3.25rem;
+  padding: 0 1.4rem;
+  font: inherit;
   color: #5a1f38;
   background-image: linear-gradient(165deg, #fff7fa, #ffd3e0 45%, #f5abc3);
   border: 1px solid #cf9f55;
   border-radius: 2rem;
+  cursor: pointer;
 }
 
 /* Bouton luxueux : filet intérieur et reflet qui passe au survol */
-.ajout-ligne button {
+.unites button {
   position: relative;
   overflow: hidden;
 }
 
-.ajout-ligne button::before {
+.unites button::before {
   content: "";
   position: absolute;
   inset: 4px;
@@ -179,7 +171,7 @@ h1 {
   border-radius: 2rem;
 }
 
-.ajout-ligne button::after {
+.unites button::after {
   content: "";
   position: absolute;
   top: 0;
@@ -191,178 +183,121 @@ h1 {
   transition: left 0.7s;
 }
 
-.ajout-ligne button:hover::after {
+.unites button:hover::after {
   left: 120%;
 }
 
-.erreur {
-  min-height: calc(var(--ligne) / 2);
-  margin: 0;
-  line-height: calc(var(--ligne) / 2);
-  color: #b0173f;
+/* ---------- Résultat ---------- */
+.resultat h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+  font-weight: normal;
 }
 
-/* ---------- Filtres ---------- */
-.filtres {
+/* Invisible à l'écran, mais lu par les lecteurs d'écran */
+.texte-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---------- Compteur à rouleaux en 3D ---------- */
+.compteur {
   display: flex;
-  gap: 1.25rem;
-  height: var(--ligne);
-}
-
-.filtres button {
-  padding: 0;
-  background-color: transparent;
-  border: 0;
-  border-bottom: 4px solid transparent;
-}
-
-.filtres button:hover {
-  color: var(--encre);
-}
-
-.filtres button[aria-pressed="true"] {
-  font-weight: bold;
-  color: var(--encre);
-  border-color: var(--encre);
-}
-
-/* ---------- Liste ---------- */
-.liste {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.tache {
-  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
-  min-height: var(--ligne);
+  gap: 0.06em;
+  min-height: 1.9em;
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  line-height: 1;
 }
 
-/* Nouvelle tâche : elle se déplie depuis son bord supérieur */
-.tache.nouvelle {
-  transform-origin: top;
-  animation: deplier 0.6s ease-out;
+/* Les longs nombres sont affichés plus petits */
+.compteur.long {
+  font-size: clamp(1.5rem, 3vw, 2.4rem);
 }
 
-@keyframes deplier {
-  from {
-    opacity: 0;
-    transform: perspective(30rem) rotateX(-100deg);
-  }
+/* Fenêtre à travers laquelle on voit une partie du rouleau */
+.fenetre {
+  position: relative;
+  width: 0.8em;
+  height: 1.9em;
+  overflow: hidden;
+  background-color: var(--rose);
+  border: 2px solid #cf9f55;
+  border-radius: 0.22em;
+  perspective: 5em;
 }
 
-/* Tâche supprimée : elle bascule et tombe */
-.tache.arrachee {
-  transform-origin: left top;
-  animation: tomber 0.6s ease-in forwards;
-  pointer-events: none;
+/* Ombre en haut et en bas : le rouleau paraît arrondi */
+.fenetre::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    rgb(74 26 48 / 65%),
+    transparent 35%,
+    transparent 65%,
+    rgb(74 26 48 / 65%)
+  );
 }
 
-@keyframes tomber {
-  40% {
-    transform: perspective(40rem) translateZ(6rem) rotateZ(8deg);
-  }
-
-  to {
-    opacity: 0;
-    transform: perspective(40rem) translateY(18rem) rotateX(-120deg) rotateZ(35deg);
-  }
+/* Le rouleau a 10 faces, de 0 à 9 : 360° / 10 = 36° entre deux chiffres.
+   Son rayon vaut 1,54 fois la hauteur d'une face (0,5 / tan 18°). */
+.rouleau {
+  --rayon: 1.54em;
+  position: absolute;
+  top: calc(50% - 0.5em);
+  left: 0;
+  width: 100%;
+  height: 1em;
+  transform: translateZ(calc(var(--rayon) * -1)) rotateX(calc(var(--chiffre) * -36deg));
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.3, 1.2, 0.5, 1);
 }
 
-/* Tâche cochée : la case fait un tour sur elle-même */
-.tache input[type="checkbox"]:checked {
-  animation: cocher 0.5s ease-out;
+.rouleau span {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  backface-visibility: hidden;
+  transform: rotateX(calc(var(--position) * 36deg)) translateZ(var(--rayon));
 }
 
-@keyframes cocher {
-  from {
-    transform: perspective(10rem) rotateY(-180deg);
-  }
+.separateur {
+  min-width: 0.2em;
+  text-align: center;
 }
 
-.tache input[type="checkbox"] {
-  flex-shrink: 0;
-  width: 1.4rem;
-  height: 1.4rem;
-  margin: 0;
-  accent-color: var(--encre);
+.symbole {
+  margin-left: 0.3em;
 }
 
-.tache-texte {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.tache.terminee .tache-texte {
-  color: #5c6178;
-  text-decoration: line-through;
-  text-decoration-color: var(--marge);
-  text-decoration-thickness: 2px;
-}
-
-.tache-edition {
-  flex: 1;
-  min-width: 0;
-  height: 2.4rem;
-  padding: 0 0.5rem;
-  border: 2px solid var(--encre);
-}
-
-.tache button {
-  padding: 0.4rem 0.2rem;
-  font-size: 0.95rem;
-  color: var(--encre);
-  text-decoration: underline;
-  background-color: transparent;
-  border: 0;
-}
-
-.tache button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.tache .supprimer {
-  color: #b0173f;
-}
-
-.message-vide {
-  margin: 0;
-  line-height: var(--ligne);
+.note {
+  color: var(--gris);
 }
 
 footer {
-  padding-top: 1.5rem;
-  text-align: center;
+  padding: 1rem clamp(1.25rem, 6vw, 5rem);
 }
 
 footer a {
   color: inherit;
 }
 
-/* ---------- Mobile : les boutons passent sous le texte ---------- */
+/* ---------- Tablette et mobile ---------- */
+@media (max-width: 56rem) {
+  main {
+    grid-template-columns: 1fr;
+    padding-top: 2rem;
+  }
+}
+
 @media (max-width: 34rem) {
-  .tache {
-    flex-wrap: wrap;
-    gap: 0 0.75rem;
-  }
-
-  .tache-texte,
-  .tache-edition {
-    flex-basis: calc(100% - 2.2rem);
-    height: auto;
-    line-height: var(--ligne);
-  }
-
-  .tache button {
-    height: var(--ligne);
-  }
-
-  .tache .modifier {
-    margin-left: 2.15rem;
+  .unites {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -372,13 +307,7 @@ footer a {
     transition: none;
   }
 
-  .couverture {
-    display: none;
-  }
-
-  .tache.nouvelle,
-  .tache.arrachee,
-  .tache input[type="checkbox"]:checked {
-    animation: none;
+  .rouleau {
+    transition: none;
   }
 }
