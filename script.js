@@ -1,134 +1,315 @@
+// ---------- 1. Menu hamburger ----------
+const boutonMenu = document.getElementById("bouton-menu");
+const menu = document.getElementById("menu");
+
+function changerMenu(ouvert) {
+  menu.classList.toggle("ouvert", ouvert);
+  // aria-expanded informe les lecteurs d'écran et sert aussi au CSS (croix)
+  boutonMenu.setAttribute("aria-expanded", ouvert);
+  boutonMenu.setAttribute("aria-label", ouvert ? "Fermer le menu" : "Ouvrir le menu");
+}
+
+boutonMenu.addEventListener("click", () => {
+  changerMenu(!menu.classList.contains("ouvert"));
+});
+
+// Le menu se referme quand on choisit une rubrique
+menu.addEventListener("click", (evenement) => {
+  if (evenement.target.tagName === "A") {
+    changerMenu(false);
+  }
+});
+
+// La touche Échap ferme aussi le menu
+document.addEventListener("keydown", (evenement) => {
+  if (evenement.key === "Escape" && menu.classList.contains("ouvert")) {
+    changerMenu(false);
+    boutonMenu.focus();
+  }
+});
+
+// ---------- 2. Vitrine : le produit choisi change tout le site ----------
 const animationsReduites = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// ---------- 1. Mode sombre / clair ----------
-const boutonTheme = document.getElementById("bouton-theme");
+// La clé (ramen, matcha...) sert aussi au nom de l'image et à la classe CSS du thème
+const PRODUITS = {
+  ramen: {
+    nom: "Ramen miso", japonais: "ラーメン", type: "plat", prix: 24, eclat: "ciboule",
+    slogan: "Chaud, profond, généreux",
+    description: "Un bouillon miso mijoté douze heures, du poulet grillé, un œuf mariné et une feuille de nori.",
+  },
+  nigiri: {
+    nom: "Nigiri saumon", japonais: "寿司", type: "plat", prix: 28, eclat: "feuille",
+    slogan: "Net, fondant, précis",
+    description: "Du riz tiède pressé à la main et une tranche de saumon coupée au dernier moment.",
+  },
+  maki: {
+    nom: "Maki yozora", japonais: "巻き", type: "plat", prix: 18, eclat: "ciboule",
+    slogan: "Croquant, frais, roulé serré",
+    description: "Saumon, avocat et concombre enveloppés dans une feuille de nori grillée.",
+  },
+  gyoza: {
+    nom: "Gyoza au poulet", japonais: "餃子", type: "plat", prix: 15, eclat: "ciboule",
+    slogan: "Doré dessous, tendre dessus",
+    description: "Des raviolis plissés à la main, saisis à la poêle et servis avec une sauce au gingembre.",
+  },
+  matcha: {
+    nom: "Matcha latte glacé", japonais: "抹茶", type: "boisson", prix: 9, eclat: "feuille",
+    slogan: "Vert, crémeux, réveillé",
+    description: "Du matcha fouetté au bambou, versé sur du lait froid et des glaçons.",
+  },
+  sakura: {
+    nom: "Soda sakura", japonais: "桜", type: "boisson", prix: 8.5, eclat: "petale",
+    slogan: "Fleuri, pétillant, léger",
+    description: "Un sirop de fleur de cerisier, du citron et une eau très pétillante.",
+  },
+  yuzu: {
+    nom: "Thé glacé yuzu", japonais: "柚子", type: "boisson", prix: 8, eclat: "citron",
+    slogan: "Acidulé, solaire, glacé",
+    description: "Un thé vert infusé à froid avec du yuzu, un agrume japonais très parfumé.",
+  },
+  hojicha: {
+    nom: "Hojicha aux perles", japonais: "焙じ茶", type: "boisson", prix: 10, eclat: "perle",
+    slogan: "Torréfié, rond, gourmand",
+    description: "Un thé grillé au goût de noisette, du lait et des perles de tapioca.",
+  },
+};
 
-function appliquerTheme(theme) {
-  const estSombre = theme === "sombre";
-  document.body.classList.toggle("sombre", estSombre);
-  boutonTheme.textContent = estSombre ? "Mode clair" : "Mode sombre";
+const DUREE_ROTATION = 350; // en millisecondes, pour chaque moitié du mouvement
+const REGARD_MAXIMUM = 24; // en degrés
+
+const vitrine = document.getElementById("accueil");
+const plateau = document.getElementById("plateau");
+const imageProduit = document.getElementById("produit-image");
+const eclats = document.querySelectorAll(".eclat");
+const vignettes = document.querySelectorAll("[data-produit]");
+const formulaireProduit = document.getElementById("formulaire-produit");
+const zoneQuantite = document.getElementById("quantite");
+
+let produitActif = "sakura"; // le produit affiché dans index.html au départ
+let quantite = 1;
+
+// 24 -> « 24,000 DT » (le dinar a trois décimales)
+function formaterPrix(prix) {
+  return prix.toLocaleString("fr-FR", { minimumFractionDigits: 3 }) + " DT";
 }
 
-// Au chargement, on reprend le dernier choix du visiteur
-appliquerTheme(localStorage.getItem("cv-theme"));
+function afficherProduit(cle) {
+  const produit = PRODUITS[cle];
+  produitActif = cle;
 
-boutonTheme.addEventListener("click", () => {
-  const nouveauTheme = document.body.classList.contains("sombre") ? "clair" : "sombre";
-  localStorage.setItem("cv-theme", nouveauTheme);
-  appliquerTheme(nouveauTheme);
-});
+  document.body.className = "theme-" + cle; // change toutes les couleurs du site
+  document.getElementById("mot-japonais").textContent = produit.japonais;
+  document.getElementById("produit-nom").textContent = produit.nom;
+  document.getElementById("produit-slogan").textContent = produit.slogan;
+  document.getElementById("produit-description").textContent = produit.description;
+  document.getElementById("produit-prix").textContent = formaterPrix(produit.prix);
 
-// ---------- 2. Bouton « retour en haut » ----------
-const boutonHaut = document.getElementById("bouton-haut");
+  vignettes.forEach((vignette) => {
+    vignette.setAttribute("aria-pressed", vignette.dataset.produit === cle);
+  });
 
-window.addEventListener("scroll", () => {
-  // Le bouton n'est visible qu'après 400 pixels de défilement
-  boutonHaut.hidden = window.scrollY < 400;
-});
-
-boutonHaut.addEventListener("click", () => {
-  window.scrollTo({ top: 0 });
-});
-
-// ---------- 3. Cube 3D des compétences ----------
-const QUART_DE_TOUR = 90;
-const NOMBRE_DE_FACES = 4;
-const cube = document.getElementById("cube");
-const boutonsFace = document.querySelectorAll("[data-face]");
-
-let angle = 0; // rotation actuelle du cube, en degrés
-let positionDepart = null; // position du doigt ou de la souris au début du glissement
-let angleDepart = 0;
-
-// Numéro (0 à 3) de la face tournée vers le visiteur
-function lireFaceActive() {
-  const quarts = Math.round(-angle / QUART_DE_TOUR);
-  return ((quarts % NOMBRE_DE_FACES) + NOMBRE_DE_FACES) % NOMBRE_DE_FACES;
+  // On montre « Piquant » pour un plat et « Sucre » pour une boisson
+  formulaireProduit.reset();
+  formulaireProduit.querySelectorAll("[data-type]").forEach((groupe) => {
+    groupe.hidden = groupe.dataset.type !== produit.type;
+  });
+  changerQuantite(1);
+  tournerProduit(cle);
 }
 
-function tournerCube(nouvelAngle) {
-  angle = nouvelAngle;
-  cube.style.setProperty("--angle", angle + "deg"); // le CSS utilise cette variable
-  const faceActive = lireFaceActive();
-  boutonsFace.forEach((bouton) => {
-    bouton.setAttribute("aria-pressed", Number(bouton.dataset.face) === faceActive);
+function changerImages(cle) {
+  imageProduit.src = "images/" + cle + ".svg";
+  imageProduit.alt = PRODUITS[cle].nom;
+  eclats.forEach((eclat) => {
+    eclat.src = "images/eclat-" + PRODUITS[cle].eclat + ".svg";
   });
 }
 
-boutonsFace.forEach((bouton) => {
-  bouton.addEventListener("click", () => {
-    // Écart entre -2 et 1 quart de tour : le cube prend le chemin le plus court
-    const ecart = ((Number(bouton.dataset.face) - lireFaceActive() + 6) % NOMBRE_DE_FACES) - 2;
-    tournerCube(angle - ecart * QUART_DE_TOUR);
-  });
-});
-
-cube.addEventListener("pointerdown", (evenement) => {
-  positionDepart = evenement.clientX;
-  angleDepart = angle;
-  cube.classList.add("saisi");
-  cube.setPointerCapture(evenement.pointerId); // on suit le doigt même hors du cube
-});
-
-cube.addEventListener("pointermove", (evenement) => {
-  if (positionDepart !== null) {
-    tournerCube(angleDepart + (evenement.clientX - positionDepart) * 0.5);
-  }
-});
-
-function relacherCube() {
-  if (positionDepart === null) {
+// L'ancien produit pivote jusqu'à être vu de profil, puis le nouveau finit le tour
+function tournerProduit(cle) {
+  if (animationsReduites) {
+    changerImages(cle);
     return;
   }
-  positionDepart = null;
-  cube.classList.remove("saisi");
-  tournerCube(Math.round(angle / QUART_DE_TOUR) * QUART_DE_TOUR); // face la plus proche
-}
+  const depart = [
+    { transform: "rotateY(0deg) scale(1)" },
+    { transform: "rotateY(90deg) scale(0.7)" },
+  ];
+  const arrivee = [
+    { transform: "rotateY(-90deg) scale(0.7)" },
+    { transform: "rotateY(0deg) scale(1)" },
+  ];
 
-cube.addEventListener("pointerup", relacherCube);
-cube.addEventListener("pointercancel", relacherCube);
-
-// Le cube fait un tour complet la première fois qu'il apparaît à l'écran
-if (!animationsReduites) {
-  const observateur = new IntersectionObserver((elements) => {
-    if (elements[0].isIntersecting) {
-      tournerCube(angle - 360);
-      observateur.disconnect();
+  imageProduit.animate(depart, { duration: DUREE_ROTATION, easing: "ease-in" }).onfinish = () => {
+    // Si le visiteur a déjà cliqué sur un autre produit, on ignore celui-ci
+    if (cle === produitActif) {
+      changerImages(cle);
+      imageProduit.animate(arrivee, { duration: DUREE_ROTATION * 2, easing: "cubic-bezier(0.2, 1.4, 0.4, 1)" });
     }
-  }, { threshold: 0.4 });
-  observateur.observe(cube);
+  };
 }
 
-// ---------- 4. Cartes de projets inclinées selon la souris ----------
-function inclinerSelonSouris(element) {
-  const angleMaximum = Number(element.dataset.inclinaison);
-
-  element.addEventListener("pointermove", (evenement) => {
-    const cadre = element.getBoundingClientRect();
-    // Position de la souris, de -0.5 (gauche ou haut) à 0.5 (droite ou bas)
-    const x = (evenement.clientX - cadre.left) / cadre.width - 0.5;
-    const y = (evenement.clientY - cadre.top) / cadre.height - 0.5;
-    element.style.setProperty("--rotation-x", -y * angleMaximum + "deg");
-    element.style.setProperty("--rotation-y", x * angleMaximum + "deg");
+vignettes.forEach((vignette) => {
+  vignette.addEventListener("click", () => {
+    if (vignette.dataset.produit !== produitActif) {
+      afficherProduit(vignette.dataset.produit);
+    }
   });
+});
 
-  // En sortant, l'élément reprend la position prévue dans le CSS
-  element.addEventListener("pointerleave", () => {
-    element.style.removeProperty("--rotation-x");
-    element.style.removeProperty("--rotation-y");
-  });
-}
-
+// Le plateau tourne légèrement selon la position de la souris
 if (!animationsReduites) {
-  document.querySelectorAll("[data-inclinaison]").forEach(inclinerSelonSouris);
+  vitrine.addEventListener("pointermove", (evenement) => {
+    const x = evenement.clientX / window.innerWidth - 0.5; // de -0.5 à 0.5
+    const y = evenement.clientY / window.innerHeight - 0.5;
+    plateau.style.setProperty("--regard-x", -y * REGARD_MAXIMUM + "deg");
+    plateau.style.setProperty("--regard-y", x * REGARD_MAXIMUM + "deg");
+  });
 }
 
-// ---------- 5. Validation du formulaire de contact ----------
-const formulaire = document.getElementById("formulaire-contact");
-const confirmation = document.getElementById("confirmation");
-const formatEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// ---------- 3. Composer un produit ----------
+// Les choix cochés, sans ceux du groupe caché
+function lireChoix() {
+  const coches = [...formulaireProduit.querySelectorAll("input:checked")];
+  return coches.filter((choix) => !choix.closest("fieldset").hidden);
+}
 
-// Affiche (ou efface, si le texte est vide) l'erreur d'un champ
+function calculerPrixProduit() {
+  const supplements = lireChoix().reduce((somme, choix) => somme + Number(choix.dataset.supplement), 0);
+  return (PRODUITS[produitActif].prix + supplements) * quantite;
+}
+
+function changerQuantite(nouvelleQuantite) {
+  quantite = Math.min(Math.max(nouvelleQuantite, 1), 9); // entre 1 et 9
+  zoneQuantite.textContent = quantite;
+  afficherTotalProduit();
+}
+
+function afficherTotalProduit() {
+  document.getElementById("total-produit").textContent = formaterPrix(calculerPrixProduit());
+}
+
+document.getElementById("bouton-moins").addEventListener("click", () => changerQuantite(quantite - 1));
+document.getElementById("bouton-plus").addEventListener("click", () => changerQuantite(quantite + 1));
+formulaireProduit.addEventListener("change", afficherTotalProduit);
+
+formulaireProduit.addEventListener("submit", (evenement) => {
+  evenement.preventDefault();
+  // Par exemple : « taille L, sucre 50 %, Perles de tapioca »
+  const details = lireChoix().map((choix) =>
+    choix.name === "supplement" ? choix.value : choix.name + " " + choix.value
+  );
+  ajouterCommande(PRODUITS[produitActif].nom, details.join(", "), quantite, calculerPrixProduit());
+});
+
+// ---------- 4. Commande ----------
+const DUREE_NOTIFICATION = 2500;
+const listeCommande = document.getElementById("liste-commande");
+const totalCommande = document.getElementById("total-commande");
+const notification = document.getElementById("notification");
+
+let commande = []; // chaque ligne : { nom, details, quantite, prix }
+let minuterieNotification = null;
+
+function ajouterCommande(nom, details, nombre, prix) {
+  commande.push({ nom: nom, details: details, quantite: nombre, prix: prix });
+  afficherCommande();
+  notifier(nom + " ajouté à votre commande");
+}
+
+function calculerTotalCommande() {
+  return commande.reduce((somme, ligne) => somme + ligne.prix, 0);
+}
+
+function creerLigneCommande(ligne) {
+  const element = document.createElement("li");
+  const texte = document.createElement("span");
+  const details = document.createElement("small");
+  const prix = document.createElement("span");
+  const bouton = document.createElement("button");
+
+  texte.textContent = ligne.quantite + " × " + ligne.nom;
+  details.textContent = ligne.details;
+  texte.append(details);
+  prix.textContent = formaterPrix(ligne.prix);
+  bouton.type = "button";
+  bouton.textContent = "Retirer";
+  bouton.setAttribute("aria-label", "Retirer " + ligne.nom);
+  bouton.addEventListener("click", () => {
+    commande = commande.filter((autre) => autre !== ligne);
+    afficherCommande();
+  });
+
+  element.append(texte, prix, bouton);
+  return element;
+}
+
+function afficherCommande() {
+  listeCommande.replaceChildren(...commande.map(creerLigneCommande));
+  document.getElementById("commande-vide").hidden = commande.length > 0;
+  totalCommande.hidden = commande.length === 0;
+  totalCommande.textContent = "Total : " + formaterPrix(calculerTotalCommande());
+  document.getElementById("nombre-articles").textContent = commande.reduce(
+    (somme, ligne) => somme + ligne.quantite, 0
+  );
+}
+
+function notifier(texte) {
+  notification.textContent = texte;
+  notification.classList.add("visible");
+  clearTimeout(minuterieNotification); // repart de zéro si un message est déjà affiché
+  minuterieNotification = setTimeout(() => notification.classList.remove("visible"), DUREE_NOTIFICATION);
+}
+
+// Boutons « Ajouter » de la carte
+document.querySelectorAll("[data-nom]").forEach((bouton) => {
+  bouton.addEventListener("click", () => {
+    ajouterCommande(bouton.dataset.nom, "", 1, Number(bouton.dataset.prix));
+  });
+});
+
+// ---------- 5. Formulaire de réservation ----------
+const LUNDI = 1; // getDay() renvoie 0 pour dimanche, 1 pour lundi, etc.
+const PERSONNES_MAX = 12;
+
+const formulaire = document.getElementById("formulaire-reservation");
+const champNom = document.getElementById("nom");
+const champDate = document.getElementById("date");
+const champPersonnes = document.getElementById("personnes");
+const confirmation = document.getElementById("confirmation");
+
+// Chaque fonction renvoie le texte de l'erreur, ou "" si tout va bien
+function verifierNom(nom) {
+  return nom.length < 2 ? "Entrez votre nom (2 caractères minimum)." : "";
+}
+
+function verifierDate(texteDate) {
+  if (texteDate === "") {
+    return "Choisissez une date.";
+  }
+
+  const aujourdhui = new Date();
+  aujourdhui.setHours(0, 0, 0, 0); // on compare les jours, pas les heures
+  const dateChoisie = new Date(texteDate + "T00:00");
+
+  if (dateChoisie < aujourdhui) {
+    return "Cette date est passée. Choisissez une date à venir.";
+  }
+  if (dateChoisie.getDay() === LUNDI) {
+    return "Le restaurant est fermé le lundi. Choisissez un autre jour.";
+  }
+  return "";
+}
+
+function verifierPersonnes(texteNombre) {
+  const nombre = Number(texteNombre);
+  if (!Number.isInteger(nombre) || nombre < 1 || nombre > PERSONNES_MAX) {
+    return "Entrez un nombre entier entre 1 et " + PERSONNES_MAX + ".";
+  }
+  return "";
+}
+
 function afficherErreur(champ, texte) {
   document.getElementById("erreur-" + champ.id).textContent = texte;
   champ.classList.toggle("invalide", texte !== "");
@@ -139,20 +320,10 @@ formulaire.addEventListener("submit", (evenement) => {
   evenement.preventDefault(); // empêche le rechargement de la page
   confirmation.textContent = "";
 
-  const champNom = document.getElementById("nom");
-  const champEmail = document.getElementById("email");
-  const champMessage = document.getElementById("message");
   const nom = champNom.value.trim();
-
-  afficherErreur(champNom, nom.length < 2 ? "Entrez votre nom (2 caractères minimum)." : "");
-  afficherErreur(
-    champEmail,
-    formatEmail.test(champEmail.value.trim()) ? "" : "Entrez une adresse valide, par exemple nom@domaine.tn."
-  );
-  afficherErreur(
-    champMessage,
-    champMessage.value.trim().length < 10 ? "Écrivez un message de 10 caractères minimum." : ""
-  );
+  afficherErreur(champNom, verifierNom(nom));
+  afficherErreur(champDate, verifierDate(champDate.value));
+  afficherErreur(champPersonnes, verifierPersonnes(champPersonnes.value));
 
   // S'il reste une erreur, on place le curseur sur le premier champ concerné
   const premierInvalide = formulaire.querySelector(".invalide");
@@ -161,176 +332,19 @@ formulaire.addEventListener("submit", (evenement) => {
     return;
   }
 
-  // GitHub Pages n'a pas de serveur : le message est vérifié mais pas envoyé
-  confirmation.textContent =
-    "Merci " + nom + ", votre message est valide. Site de démonstration : il n'est pas réellement envoyé.";
-  formulaire.reset();
-});
-
-// ---------- 6. Mot écrit comme sur une machine à écrire ----------
-const MOTS = ["utilise", "partage", "retient"];
-const VITESSE_ECRITURE = 90; // en millisecondes par lettre
-const PAUSE_MOT = 1800;
-const motAnime = document.getElementById("mot-anime");
-
-let indiceMot = 0;
-let nombreLettres = MOTS[0].length;
-let effacement = true;
-
-function ecrireLettre() {
-  nombreLettres += effacement ? -1 : 1;
-  motAnime.textContent = MOTS[indiceMot].slice(0, nombreLettres);
-
-  let delai = VITESSE_ECRITURE;
-  if (nombreLettres === 0) {
-    effacement = false;
-    indiceMot = (indiceMot + 1) % MOTS.length; // revient au premier mot après le dernier
-  } else if (nombreLettres === MOTS[indiceMot].length) {
-    effacement = true;
-    delai = PAUSE_MOT; // on laisse le temps de lire le mot complet
-  }
-  setTimeout(ecrireLettre, delai);
-}
-
-if (!animationsReduites) {
-  setTimeout(ecrireLettre, PAUSE_MOT);
-}
-
-// ---------- 7. Badge suspendu : un pendule ----------
-const RAPPEL = 0.012; // force qui ramène le badge au centre
-const FROTTEMENT = 0.97; // le badge perd 3 % de sa vitesse à chaque image
-const ETIREMENT_MAXIMUM = 90; // en pixels
-const DEPLACEMENT_CLIC = 6; // en dessous, le geste est un clic et non un glissement
-
-const pendule = document.getElementById("pendule");
-const badge = document.getElementById("badge");
-
-let balancement = animationsReduites ? 0 : 32; // angle du cordon, en degrés
-let vitesse = 0;
-let etirement = 0; // allongement du cordon, en pixels
-let retournement = 0; // 0 : recto, 180 : verso
-let retournementAffiche = 0;
-let prise = null; // position du pointeur au début du geste, ou null
-let animationEnCours = false;
-
-function dessinerBadge() {
-  pendule.style.setProperty("--balancement", balancement + "deg");
-  pendule.style.setProperty("--etirement", etirement + "px");
-  badge.style.setProperty("--retournement", retournementAffiche + "deg");
-  badge.style.setProperty("--torsion", vitesse * 7 + "deg"); // il pivote quand il va vite
-}
-
-// Une étape du mouvement, appelée environ 60 fois par seconde
-function animerBadge() {
-  if (prise === null) {
-    vitesse = (vitesse - balancement * RAPPEL) * FROTTEMENT;
-    balancement += vitesse;
-    etirement *= 0.85;
-  }
-  // Le badge parcourt 12 % du chemin restant : il ralentit en arrivant
-  retournementAffiche += (retournement - retournementAffiche) * 0.12;
-  dessinerBadge();
-
-  const bouge =
-    Math.abs(vitesse) > 0.01 || Math.abs(balancement) > 0.05 || etirement > 0.5 ||
-    Math.abs(retournement - retournementAffiche) > 0.1;
-  animationEnCours = bouge || prise !== null;
-  if (animationEnCours) {
-    requestAnimationFrame(animerBadge);
-  }
-}
-
-function lancerAnimation() {
-  if (!animationEnCours) {
-    animationEnCours = true;
-    requestAnimationFrame(animerBadge);
-  }
-}
-
-function retournerBadge() {
-  retournement = retournement === 0 ? 180 : 0;
-  if (animationsReduites) {
-    retournementAffiche = retournement;
-    dessinerBadge();
-  } else {
-    lancerAnimation();
-  }
-}
-
-badge.addEventListener("pointerdown", (evenement) => {
-  const cadre = pendule.parentElement.getBoundingClientRect();
-  prise = {
-    x: evenement.clientX,
-    y: evenement.clientY,
-    centre: cadre.left + cadre.width / 2, // point d'accroche du cordon
-    haut: cadre.top,
-    aBouge: false,
-  };
-  // Écart entre la direction du doigt et celle du cordon, pour éviter un saut
-  prise.ecart = balancement - calculerAngle(evenement);
-  badge.classList.add("saisi");
-  badge.setPointerCapture(evenement.pointerId);
-});
-
-// Angle entre la verticale et la ligne qui va du point d'accroche au pointeur
-function calculerAngle(evenement) {
-  const horizontal = evenement.clientX - prise.centre;
-  const vertical = Math.max(evenement.clientY - prise.haut, 1);
-  return (-Math.atan2(horizontal, vertical) * 180) / Math.PI;
-}
-
-badge.addEventListener("pointermove", (evenement) => {
-  if (prise === null) {
-    return;
-  }
-  const distance = Math.hypot(evenement.clientX - prise.x, evenement.clientY - prise.y);
-  if (distance > DEPLACEMENT_CLIC && !animationsReduites) {
-    prise.aBouge = true;
-    const nouvelAngle = calculerAngle(evenement) + prise.ecart;
-    vitesse = (nouvelAngle - balancement) * 0.4; // élan gardé quand on relâche
-    balancement = nouvelAngle;
-    etirement = Math.min(Math.max(evenement.clientY - prise.y, 0), ETIREMENT_MAXIMUM);
-    lancerAnimation();
-  }
-});
-
-function lacherBadge(evenement) {
-  if (prise === null) {
-    return;
-  }
-  const estUnClic = !prise.aBouge && evenement.type === "pointerup";
-  prise = null;
-  badge.classList.remove("saisi");
-  if (estUnClic) {
-    retournerBadge();
-  }
-  if (!animationsReduites) {
-    lancerAnimation();
-  }
-}
-
-badge.addEventListener("pointerup", lacherBadge);
-badge.addEventListener("pointercancel", lacherBadge);
-document.getElementById("bouton-badge").addEventListener("click", retournerBadge);
-
-if (!animationsReduites) {
-  lancerAnimation();
-}
-
-// ---------- 8. Lien actif dans la barre flottante ----------
-const liensNavigation = document.querySelectorAll(".navigation-liens a");
-
-// La section active est celle qui traverse le milieu de l'écran
-const observateurSections = new IntersectionObserver((elements) => {
-  elements.forEach((element) => {
-    if (element.isIntersecting) {
-      liensNavigation.forEach((lien) => {
-        lien.setAttribute("aria-current", lien.hash === "#" + element.target.id);
-      });
-    }
+  const dateLisible = new Date(champDate.value + "T00:00").toLocaleDateString("fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
   });
-}, { rootMargin: "-50% 0px -50% 0px" });
 
-document.querySelectorAll("header[id], section[id]").forEach((section) => {
-  observateurSections.observe(section);
+  const phraseCommande =
+    commande.length > 0 ? ", avec une commande de " + formaterPrix(calculerTotalCommande()) : "";
+
+  confirmation.textContent =
+    "Merci " + nom + ", votre demande pour " + champPersonnes.value + " personne(s) le " +
+    dateLisible + phraseCommande +
+    " est valide. Site de démonstration : aucune table n'est réellement réservée.";
+  formulaire.reset();
 });
