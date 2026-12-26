@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" width="360" height="260">
+  <defs>
+    <linearGradient id="satin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd9e4"/>
+      <stop offset="0.45" stop-color="#f7a5bf"/>
+      <stop offset="1" stop-color="#e57c9f"/>
+    </linearGradient>
+    <linearGradient id="pan" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f29ab7"/>
+      <stop offset="0.5" stop-color="#ffd0de"/>
+      <stop offset="1" stop-color="#e8839f"/>
+    </linearGradient>
+  </defs>
+  <path d="M166 118Q150 190 92 244l44-6 18 20Q190 190 188 122z" fill="url(#pan)"/>
+  <path d="M194 118q16 72 74 126l-44-6-18 20q-36-68-34-136z" fill="url(#pan)"/>
+  <path d="M174 98Q110 14 40 18 6 24 14 96q6 74 46 74 62-6 114-54z" fill="url(#satin)"/>
+  <path d="M186 98q64-84 134-80 34 6 26 78-6 74-46 74-62-6-114-54z" fill="url(#satin)"/>
+  <path d="M168 104Q116 74 66 78q42 10 98 36zM168 114q-52 10-88 32 46-4 90-24z" fill="#d9698e" fill-opacity="0.55"/>
+  <path d="M192 104q52-30 102-26-42 10-98 36zM192 114q52 10 88 32-46-4-90-24z" fill="#d9698e" fill-opacity="0.55"/>
+  <path d="M34 48q30-20 70 6M326 48q-30-20-70 6" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-opacity="0.7"/>
+  <rect x="154" y="78" width="52" height="58" rx="18" fill="url(#satin)"/>
+  <path d="M168 84q-4 24 0 46M192 84q4 24 0 46" fill="none" stroke="#d9698e" stroke-width="3" stroke-linecap="round" stroke-opacity="0.7"/>
+  <circle cx="180" cy="107" r="11" fill="#fffaf2" stroke="#d3a254" stroke-width="4"/>
+  <circle cx="176" cy="103" r="3.5" fill="#ffffff"/>
+</svg>

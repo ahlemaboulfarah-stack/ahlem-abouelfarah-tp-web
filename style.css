@@ -1,0 +1,348 @@
+/* ---------- Police (licence libre OFL, voir fonts/LICENSE.txt) ---------- */
+@font-face {
+  font-family: "Yeseva One";
+  src: url("../fonts/yeseva-one.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* ---------- Couleurs : satin rose, perles et or ---------- */
+:root {
+  --rose-clair: #ffe6ed;
+  --rose: #f7a5bf;
+  --prune: #5a1f38;
+  --or: #cf9f55;
+  --perle: #fffaf5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: clip;
+  font-family: "Avenir Next", Avenir, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--prune);
+  background-color: var(--rose-clair);
+}
+
+/* ---------- En-tête ---------- */
+header {
+  padding: 1rem 1.25rem 0;
+}
+
+.noeud {
+  display: block;
+  width: clamp(9rem, 15vw, 13rem);
+  height: auto;
+  margin: 0 auto -0.75rem;
+  transform-origin: top;
+  animation: poser 1s ease-out;
+}
+
+@keyframes poser {
+  from {
+    transform: perspective(40rem) rotateX(-80deg);
+  }
+}
+
+h1,
+h2,
+.charme-nom {
+  font-family: "Yeseva One", Georgia, serif;
+  font-weight: normal;
+}
+
+h1 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(2.6rem, 7vw, 5.5rem);
+  line-height: 1.05;
+}
+
+header p {
+  margin: 0;
+}
+
+h2 {
+  margin: 1.25rem 1.25rem 0;
+  font-size: 1.4rem;
+}
+
+/* ---------- Collier de perles ---------- */
+.collier {
+  position: relative;
+  max-width: 80rem;
+  /* les bouts du collier remontent de chaque côté du titre */
+  margin: -4.5rem auto 0;
+}
+
+.perles {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  overflow: visible;
+}
+
+.perles path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.fil {
+  stroke: var(--or);
+  stroke-width: 2;
+}
+
+/* Un tiret de longueur 0 avec un bout rond devient un point : une perle */
+.rang {
+  stroke: var(--perle);
+  stroke-width: 13;
+  stroke-dasharray: 0 15;
+  filter: drop-shadow(0 2px 1px rgb(176 53 101 / 40%));
+}
+
+.reflet {
+  stroke: #f9c9d7;
+  stroke-width: 5;
+  stroke-dasharray: 0 15;
+}
+
+.collier ul {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin: 0;
+  padding: 0 0 3rem;
+  list-style: none;
+}
+
+/* Hauteur de la courbe à chaque colonne, en % de la largeur de la colonne */
+.collier li:nth-child(1),
+.collier li:nth-child(5) {
+  margin-top: 26%;
+}
+
+.collier li:nth-child(2),
+.collier li:nth-child(4) {
+  margin-top: 57%;
+}
+
+.collier li:nth-child(3) {
+  margin-top: 68%;
+}
+
+/* ---------- Charms ---------- */
+.charme {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 2.6rem 0.5rem 0;
+  color: inherit;
+  text-decoration: none;
+  transform-origin: top center;
+  animation: balancer 2.6s ease-out;
+}
+
+.collier li:nth-child(even) .charme {
+  animation-delay: 0.15s;
+}
+
+/* Anneau doré qui relie le charm au collier */
+.charme::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 1.5rem;
+  height: 3.1rem;
+  border: 4px solid var(--or);
+  border-radius: 1rem;
+}
+
+.charme img {
+  position: relative;
+  width: min(82%, 10.5rem);
+  height: auto;
+  padding: 1rem;
+  background-color: #ffffff;
+  border: 5px solid var(--or);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 5px #ffd3e0, 0 0.9rem 1.8rem rgb(176 53 101 / 25%);
+  transition: transform 0.9s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.charme-nom {
+  min-height: 2.6em;
+  font-size: 1.2rem;
+  line-height: 1.3;
+}
+
+@keyframes balancer {
+  0% {
+    transform: rotate(14deg);
+  }
+
+  30% {
+    transform: rotate(-9deg);
+  }
+
+  60% {
+    transform: rotate(5deg);
+  }
+
+  80% {
+    transform: rotate(-2deg);
+  }
+}
+
+/* Au survol, la médaille fait un tour complet sur elle-même */
+.charme:hover img,
+.charme:focus-visible img {
+  transform: perspective(40rem) rotateY(360deg) scale(1.06);
+}
+
+.charme:focus-visible {
+  outline: 3px solid #b03565;
+  outline-offset: 4px;
+}
+
+/* ---------- Boutons luxueux ---------- */
+.bouton {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.75rem 1.6rem;
+  font-weight: bold;
+  color: #5a1f38;
+  background-image: linear-gradient(165deg, #fff7fa, #ffd3e0 45%, #f5abc3);
+  border: 1px solid #cf9f55;
+  border-radius: 2.5rem;
+  box-shadow: 0 0.5rem 1.2rem rgb(176 53 101 / 25%);
+}
+
+/* Filet doré à l'intérieur du bouton */
+.bouton::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgb(207 159 85 / 60%);
+  border-radius: 2.5rem;
+}
+
+/* Reflet qui traverse le bouton au survol */
+.bouton::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 40%;
+  background-image: linear-gradient(to right, transparent, rgb(255 255 255 / 85%), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.7s;
+}
+
+.charme:hover .bouton::after,
+.charme:focus-visible .bouton::after {
+  left: 120%;
+}
+
+/* ---------- Pied de page à bord festonné ---------- */
+footer {
+  position: relative;
+  margin-top: auto;
+  padding: 1.5rem 1.25rem;
+  font-size: 0.9rem;
+  background-color: #ffffff;
+}
+
+/* Des demi-cercles blancs répétés, comme une dentelle */
+footer::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: 1rem;
+  background-image: radial-gradient(circle at 50% 100%, #ffffff 1rem, transparent 1.05rem);
+  background-position: center bottom;
+  background-size: 2rem 1rem;
+}
+
+footer p {
+  margin: 0;
+}
+
+/* ---------- Tablette et mobile : le collier devient vertical ---------- */
+@media (max-width: 56rem) {
+  .perles {
+    display: none;
+  }
+
+  .collier {
+    max-width: 30rem;
+    margin-top: 0;
+    padding: 1.5rem 1.25rem 0;
+  }
+
+  .collier ul {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    /* rang de perles vertical, derrière les médailles */
+    background-image: radial-gradient(circle, var(--perle) 0.3rem, var(--rose) 0.36rem 0.4rem, transparent 0.44rem);
+    background-position: 3.05rem 0;
+    background-repeat: repeat-y;
+    background-size: 0.9rem 0.95rem;
+  }
+
+  .collier li:nth-child(n) {
+    margin-top: 0;
+  }
+
+  .charme {
+    grid-template-columns: 7rem 1fr;
+    justify-items: start;
+    align-items: center;
+    gap: 0.6rem 1.1rem;
+    padding: 0;
+    text-align: left;
+    transform-origin: 3.5rem 50%;
+  }
+
+  .charme::before {
+    display: none;
+  }
+
+  .charme img {
+    grid-row: 1 / 3;
+    width: 7rem;
+    padding: 0.7rem;
+  }
+
+  .charme-nom {
+    align-self: end;
+    min-height: 0;
+  }
+
+  .charme .bouton {
+    align-self: start;
+  }
+}
+
+/* Respecte le réglage « réduire les animations » du système */
+@media (prefers-reduced-motion: reduce) {
+  .noeud,
+  .charme {
+    animation: none;
+  }
+
+  .charme img,
+  .bouton::after {
+    transition: none;
+  }
+}
