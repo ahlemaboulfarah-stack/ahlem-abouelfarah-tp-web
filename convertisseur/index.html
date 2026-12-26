@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Convertisseur de longueurs, masses, températures et devises">
+  <title>Convertisseur d'unités et de devises</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/script.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Convertisseur</h1>
+  </header>
+
+  <main>
+    <form id="formulaire-conversion" novalidate>
+      <fieldset class="categories">
+        <legend>Que voulez-vous convertir ?</legend>
+        <label><input type="radio" name="categorie" value="longueur" checked> <span>Longueur</span></label>
+        <label><input type="radio" name="categorie" value="masse"> <span>Masse</span></label>
+        <label><input type="radio" name="categorie" value="temperature"> <span>Température</span></label>
+        <label><input type="radio" name="categorie" value="devise"> <span>Devise</span></label>
+      </fieldset>
+
+      <p class="champ">
+        <label for="valeur">Valeur à convertir</label>
+        <input type="text" id="valeur" inputmode="decimal" value="1" autocomplete="off" aria-describedby="erreur-valeur">
+        <span id="erreur-valeur" class="erreur" role="alert"></span>
+      </p>
+
+      <!-- Les options des deux listes sont créées par script.js -->
+      <div class="unites">
+        <p class="champ">
+          <label for="unite-depart">De</label>
+          <select id="unite-depart"></select>
+        </p>
+        <button type="button" id="bouton-inverser">Inverser</button>
+        <p class="champ">
+          <label for="unite-arrivee">Vers</label>
+          <select id="unite-arrivee"></select>
+        </p>
+      </div>
+    </form>
+
+    <section class="resultat" aria-labelledby="titre-resultat">
+      <h2 id="titre-resultat">Résultat</h2>
+      <!-- Texte lu par les lecteurs d'écran, puis compteur 3D dessiné par script.js -->
+      <output id="resultat" class="texte-cache" for="valeur unite-depart unite-arrivee"></output>
+      <div id="compteur" class="compteur" aria-hidden="true"></div>
+      <p id="note-devise" class="note" hidden>
+        Taux du 24 décembre 2026 (Banque centrale de Tunisie), saisis à la main dans le code.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <p><a href="../index.html">Retour à tous les projets</a></p>
+  </footer>
+</body>
+</html>
