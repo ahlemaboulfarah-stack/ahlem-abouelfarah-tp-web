@@ -3,54 +3,70 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Convertisseur de longueurs, masses, températures et devises">
-  <title>Convertisseur d'unités et de devises</title>
+  <meta name="description" content="Jeu Pierre-Feuille-Ciseaux contre l'ordinateur, en 5 points">
+  <title>Pierre–Feuille–Ciseaux</title>
   <link rel="stylesheet" href="css/style.css">
   <script src="js/script.js" defer></script>
 </head>
 <body>
   <header>
-    <h1>Convertisseur</h1>
+    <h1>Pierre, feuille, ciseaux</h1>
+    <p>Le premier à 5 points gagne la partie.</p>
   </header>
 
   <main>
-    <form id="formulaire-conversion" novalidate>
-      <fieldset class="categories">
-        <legend>Que voulez-vous convertir ?</legend>
-        <label><input type="radio" name="categorie" value="longueur" checked> <span>Longueur</span></label>
-        <label><input type="radio" name="categorie" value="masse"> <span>Masse</span></label>
-        <label><input type="radio" name="categorie" value="temperature"> <span>Température</span></label>
-        <label><input type="radio" name="categorie" value="devise"> <span>Devise</span></label>
-      </fieldset>
+    <section class="arene" aria-label="Manche en cours">
+      <article class="camp camp-joueur">
+        <h2>Vous</h2>
+        <p id="score-joueur" class="score">0</p>
+        <!-- Carte à deux côtés : le dos (?) et le coup joué -->
+        <div id="carte-joueur" class="carte carte-joueur">
+          <div class="cote dos">
+            <img src="images/attente.svg" alt="" width="200" height="200">
+          </div>
+          <div class="cote devant">
+            <img id="image-joueur" src="images/attente.svg" alt="Pas encore joué" width="200" height="200">
+          </div>
+        </div>
+      </article>
+      <article class="camp camp-ordinateur">
+        <h2>Ordinateur</h2>
+        <p id="score-ordinateur" class="score">0</p>
+        <!-- Carte à deux côtés : le dos (?) et le coup joué -->
+        <div id="carte-ordinateur" class="carte carte-ordinateur">
+          <div class="cote dos">
+            <img src="images/attente.svg" alt="" width="200" height="200">
+          </div>
+          <div class="cote devant">
+            <img id="image-ordinateur" src="images/attente.svg" alt="Pas encore joué" width="200" height="200">
+          </div>
+        </div>
+      </article>
+    </section>
 
-      <p class="champ">
-        <label for="valeur">Valeur à convertir</label>
-        <input type="text" id="valeur" inputmode="decimal" value="1" autocomplete="off" aria-describedby="erreur-valeur">
-        <span id="erreur-valeur" class="erreur" role="alert"></span>
-      </p>
+    <p id="message" class="message" role="status">Choisissez votre coup.</p>
 
-      <!-- Les options des deux listes sont créées par script.js -->
-      <div class="unites">
-        <p class="champ">
-          <label for="unite-depart">De</label>
-          <select id="unite-depart"></select>
-        </p>
-        <button type="button" id="bouton-inverser">Inverser</button>
-        <p class="champ">
-          <label for="unite-arrivee">Vers</label>
-          <select id="unite-arrivee"></select>
-        </p>
-      </div>
-    </form>
+    <section class="commandes" aria-label="Choix du coup">
+      <button type="button" class="coup" data-coup="pierre">
+        <img src="images/pierre.svg" alt="" width="200" height="200">
+        Pierre
+      </button>
+      <button type="button" class="coup" data-coup="feuille">
+        <img src="images/feuille.svg" alt="" width="200" height="200">
+        Feuille
+      </button>
+      <button type="button" class="coup" data-coup="ciseaux">
+        <img src="images/ciseaux.svg" alt="" width="200" height="200">
+        Ciseaux
+      </button>
+    </section>
 
-    <section class="resultat" aria-labelledby="titre-resultat">
-      <h2 id="titre-resultat">Résultat</h2>
-      <!-- Texte lu par les lecteurs d'écran, puis compteur 3D dessiné par script.js -->
-      <output id="resultat" class="texte-cache" for="valeur unite-depart unite-arrivee"></output>
-      <div id="compteur" class="compteur" aria-hidden="true"></div>
-      <p id="note-devise" class="note" hidden>
-        Taux du 24 décembre 2026 (Banque centrale de Tunisie), saisis à la main dans le code.
-      </p>
+    <button type="button" id="bouton-reinitialiser" class="reinitialiser">Réinitialiser la partie</button>
+
+    <section class="historique">
+      <h2>Historique des manches</h2>
+      <p id="historique-vide">Les manches jouées s'afficheront ici.</p>
+      <ol id="historique" reversed></ol>
     </section>
   </main>
 

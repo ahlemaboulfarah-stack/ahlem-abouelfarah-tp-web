@@ -1,266 +1,157 @@
-// ---------- Données ----------
-// « facteur » = combien vaut 1 unité dans l'unité de référence de la catégorie
-// Références : le mètre, le kilogramme et le dinar tunisien
-const CATEGORIES = {
-  longueur: {
-    unites: {
-      mm: { nom: "Millimètre (mm)", symbole: "mm", facteur: 0.001 },
-      cm: { nom: "Centimètre (cm)", symbole: "cm", facteur: 0.01 },
-      m: { nom: "Mètre (m)", symbole: "m", facteur: 1 },
-      km: { nom: "Kilomètre (km)", symbole: "km", facteur: 1000 },
-      pouce: { nom: "Pouce (in)", symbole: "in", facteur: 0.0254 },
-      pied: { nom: "Pied (ft)", symbole: "ft", facteur: 0.3048 },
-      mile: { nom: "Mile (mi)", symbole: "mi", facteur: 1609.344 },
-    },
-    depart: "km",
-    arrivee: "mile",
-  },
-  masse: {
-    unites: {
-      mg: { nom: "Milligramme (mg)", symbole: "mg", facteur: 0.000001 },
-      g: { nom: "Gramme (g)", symbole: "g", facteur: 0.001 },
-      kg: { nom: "Kilogramme (kg)", symbole: "kg", facteur: 1 },
-      tonne: { nom: "Tonne (t)", symbole: "t", facteur: 1000 },
-      once: { nom: "Once (oz)", symbole: "oz", facteur: 0.028349523125 },
-      livre: { nom: "Livre (lb)", symbole: "lb", facteur: 0.45359237 },
-    },
-    depart: "kg",
-    arrivee: "livre",
-  },
-  // Les températures n'ont pas de facteur : elles utilisent des formules
-  temperature: {
-    unites: {
-      celsius: { nom: "Celsius (°C)", symbole: "°C" },
-      fahrenheit: { nom: "Fahrenheit (°F)", symbole: "°F" },
-      kelvin: { nom: "Kelvin (K)", symbole: "K" },
-    },
-    depart: "celsius",
-    arrivee: "fahrenheit",
-  },
-  // Taux du 24 décembre 2026, en dinars pour 1 unité de la devise
-  devise: {
-    unites: {
-      TND: { nom: "Dinar tunisien (TND)", symbole: "TND", facteur: 1 },
-      EUR: { nom: "Euro (EUR)", symbole: "EUR", facteur: 3.3263 },
-      USD: { nom: "Dollar américain (USD)", symbole: "USD", facteur: 3.14 },
-    },
-    depart: "EUR",
-    arrivee: "TND",
-  },
+// ---------- Règles du jeu ----------
+const COUPS = ["pierre", "feuille", "ciseaux"];
+const POINTS_POUR_GAGNER = 5;
+const DUREE_ANIMATION = 900; // en millisecondes, comme l'animation CSS « melanger »
+
+// Chaque coup est associé à celui qu'il bat
+const BAT = {
+  pierre: "ciseaux",
+  feuille: "pierre",
+  ciseaux: "feuille",
 };
 
-const ZERO_ABSOLU = -273.15; // en degrés Celsius
+const NOMS = { pierre: "Pierre", feuille: "Feuille", ciseaux: "Ciseaux" };
 
-// Nombre écrit avec un point ou une virgule, par exemple 12, -4.5 ou 3,75
-const FORMAT_NOMBRE = /^[+-]?\d+([.,]\d+)?$/;
+const TEXTES_RESULTAT = {
+  gagne: "Manche gagnée",
+  perdu: "Manche perdue",
+  egalite: "Égalité",
+};
 
 // ---------- Éléments de la page ----------
-const formulaire = document.getElementById("formulaire-conversion");
-const boutonsCategorie = document.querySelectorAll('input[name="categorie"]');
-const champValeur = document.getElementById("valeur");
-const listeDepart = document.getElementById("unite-depart");
-const listeArrivee = document.getElementById("unite-arrivee");
-const zoneResultat = document.getElementById("resultat");
-const compteur = document.getElementById("compteur");
-const animationsReduites = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const zoneErreur = document.getElementById("erreur-valeur");
-const noteDevise = document.getElementById("note-devise");
+const boutonsCoup = document.querySelectorAll("[data-coup]");
+const boutonReinitialiser = document.getElementById("bouton-reinitialiser");
+const imageJoueur = document.getElementById("image-joueur");
+const imageOrdinateur = document.getElementById("image-ordinateur");
+const carteJoueur = document.getElementById("carte-joueur");
+const carteOrdinateur = document.getElementById("carte-ordinateur");
+const zoneScoreJoueur = document.getElementById("score-joueur");
+const zoneScoreOrdinateur = document.getElementById("score-ordinateur");
+const message = document.getElementById("message");
+const historique = document.getElementById("historique");
+const historiqueVide = document.getElementById("historique-vide");
 
-// ---------- Calculs ----------
-function versCelsius(valeur, unite) {
-  if (unite === "fahrenheit") {
-    return ((valeur - 32) * 5) / 9;
-  }
-  if (unite === "kelvin") {
-    return valeur + ZERO_ABSOLU;
-  }
-  return valeur;
+// ---------- État de la partie ----------
+let scoreJoueur = 0;
+let scoreOrdinateur = 0;
+let minuterie = null;
+
+// ---------- Logique ----------
+function choisirAuHasard() {
+  // Math.random() donne un nombre entre 0 et 1 (exclu) : l'indice vaut 0, 1 ou 2
+  const indice = Math.floor(Math.random() * COUPS.length);
+  return COUPS[indice];
 }
 
-function depuisCelsius(celsius, unite) {
-  if (unite === "fahrenheit") {
-    return (celsius * 9) / 5 + 32;
+function comparer(coupJoueur, coupOrdinateur) {
+  if (coupJoueur === coupOrdinateur) {
+    return "egalite";
   }
-  if (unite === "kelvin") {
-    return celsius - ZERO_ABSOLU;
-  }
-  return celsius;
-}
-
-function convertir(valeur, categorie, depart, arrivee) {
-  if (categorie === "temperature") {
-    return depuisCelsius(versCelsius(valeur, depart), arrivee);
-  }
-  // On passe par l'unité de référence : départ -> référence -> arrivée
-  const unites = CATEGORIES[categorie].unites;
-  return (valeur * unites[depart].facteur) / unites[arrivee].facteur;
-}
-
-// Arrondi à 4 décimales, ou à 4 chiffres utiles pour les très petits nombres
-function formaterNombre(nombre) {
-  const arrondi = Number(nombre.toFixed(12)); // retire les erreurs de calcul du type 0,30000000000000004
-  const estPetit = arrondi !== 0 && Math.abs(arrondi) < 1;
-  const options = estPetit ? { maximumSignificantDigits: 4 } : { maximumFractionDigits: 4 };
-  return arrondi.toLocaleString("fr-FR", options);
-}
-
-// Renvoie le texte de l'erreur, ou "" si la valeur est correcte
-function verifierValeur(texte, categorie, depart) {
-  if (texte === "") {
-    return "Entrez une valeur à convertir.";
-  }
-  if (!FORMAT_NOMBRE.test(texte)) {
-    return "Entrez un nombre, par exemple 12,5.";
-  }
-
-  const valeur = lireNombre(texte);
-  if (categorie === "temperature") {
-    return versCelsius(valeur, depart) < ZERO_ABSOLU
-      ? "Cette température est sous le zéro absolu (−273,15 °C)."
-      : "";
-  }
-  return valeur < 0 ? "Entrez une valeur positive." : "";
-}
-
-function lireNombre(texte) {
-  return Number(texte.replace(",", "."));
+  return BAT[coupJoueur] === coupOrdinateur ? "gagne" : "perdu";
 }
 
 // ---------- Affichage ----------
-function lireCategorie() {
-  return document.querySelector('input[name="categorie"]:checked').value;
+// Change l'image du côté caché, puis retourne la carte
+function retournerCarte(carte, image, coup) {
+  image.src = "images/" + coup + ".svg";
+  image.alt = NOMS[coup];
+  carte.classList.remove("melangee");
+  carte.classList.add("retournee");
 }
 
-function remplirListe(liste, unites, uniteChoisie) {
-  const options = Object.keys(unites).map((code) => new Option(unites[code].nom, code));
-  liste.replaceChildren(...options);
-  liste.value = uniteChoisie;
+function remettreEnAttente(carte, image) {
+  image.src = "images/attente.svg";
+  image.alt = "Pas encore joué";
+  carte.classList.remove("melangee", "retournee", "gagnante", "perdante");
 }
 
-// Un rouleau porte les chiffres de 0 à 9 ; la variable --chiffre choisit celui de devant
-function creerRouleau() {
-  const fenetre = document.createElement("span");
-  const rouleau = document.createElement("span");
-  fenetre.className = "fenetre";
-  rouleau.className = "rouleau";
-  rouleau.style.setProperty("--chiffre", 0);
-
-  for (let chiffre = 0; chiffre <= 9; chiffre += 1) {
-    const face = document.createElement("span");
-    face.textContent = chiffre;
-    face.style.setProperty("--position", chiffre);
-    rouleau.append(face);
-  }
-  fenetre.append(rouleau);
-  return fenetre;
+function afficherScores() {
+  zoneScoreJoueur.textContent = scoreJoueur;
+  zoneScoreOrdinateur.textContent = scoreOrdinateur;
 }
 
-function creerSeparateur(caractere) {
-  const separateur = document.createElement("span");
-  separateur.className = "separateur";
-  separateur.textContent = caractere;
-  return separateur;
-}
-
-function afficherCompteur(nombre, symbole) {
-  const caracteres = [...nombre];
-  // La « forme » remplace chaque chiffre par 0 : « 41,57 » devient « 00,00 »
-  const forme = nombre.replace(/\d/g, "0") + symbole;
-
-  // On ne recrée les rouleaux que si la forme change, sinon ils tournent simplement
-  if (compteur.dataset.forme !== forme) {
-    const elements = caracteres.map((caractere) =>
-      /\d/.test(caractere) ? creerRouleau() : creerSeparateur(caractere)
-    );
-    const zoneSymbole = document.createElement("span");
-    zoneSymbole.className = "symbole";
-    zoneSymbole.textContent = symbole;
-    compteur.replaceChildren(...elements, zoneSymbole);
-    compteur.classList.toggle("long", caracteres.length > 7);
-    compteur.dataset.forme = forme;
-    compteur.getBoundingClientRect(); // force l'affichage à 0 avant de lancer la rotation
-  }
-
-  const chiffres = caracteres.filter((caractere) => /\d/.test(caractere));
-  compteur.querySelectorAll(".rouleau").forEach((rouleau, position) => {
-    rouleau.style.setProperty("--chiffre", chiffres[position]);
+function activerCoups(actif) {
+  boutonsCoup.forEach((bouton) => {
+    bouton.disabled = !actif;
   });
 }
 
-function viderCompteur() {
-  compteur.replaceChildren();
-  delete compteur.dataset.forme;
+function ajouterHistorique(coupJoueur, coupOrdinateur, resultat) {
+  const ligne = document.createElement("li");
+  ligne.textContent =
+    TEXTES_RESULTAT[resultat] + " : " + NOMS[coupJoueur] + " contre " + NOMS[coupOrdinateur] +
+    " (" + scoreJoueur + " à " + scoreOrdinateur + ")";
+  historique.prepend(ligne); // la manche la plus récente en premier
+  historiqueVide.hidden = true;
 }
 
-// Les deux listes d'unités font un demi-tour quand leur contenu change
-function retournerListes() {
-  if (animationsReduites) {
-    return;
-  }
-  [listeDepart, listeArrivee].forEach((liste) => {
-    liste.animate(
-      [
-        { transform: "perspective(30rem) rotateX(180deg)" },
-        { transform: "perspective(30rem) rotateX(0deg)" },
-      ],
-      { duration: 500, easing: "ease-out" }
-    );
-  });
+// ---------- Déroulement d'une manche ----------
+function jouerManche(coupJoueur) {
+  activerCoups(false); // évite de jouer deux fois pendant l'animation
+  message.textContent = "Pierre, feuille, ciseaux…";
+  remettreEnAttente(carteJoueur, imageJoueur);
+  remettreEnAttente(carteOrdinateur, imageOrdinateur);
+  carteJoueur.classList.add("melangee");
+  carteOrdinateur.classList.add("melangee");
+
+  minuterie = setTimeout(() => terminerManche(coupJoueur), DUREE_ANIMATION);
 }
 
-function changerCategorie() {
-  const categorie = lireCategorie();
-  const { unites, depart, arrivee } = CATEGORIES[categorie];
-  remplirListe(listeDepart, unites, depart);
-  remplirListe(listeArrivee, unites, arrivee);
-  noteDevise.hidden = categorie !== "devise";
-  afficherResultat();
-}
+function terminerManche(coupJoueur) {
+  const coupOrdinateur = choisirAuHasard();
+  const resultat = comparer(coupJoueur, coupOrdinateur);
 
-function afficherResultat() {
-  const categorie = lireCategorie();
-  const depart = listeDepart.value;
-  const arrivee = listeArrivee.value;
-  const texte = champValeur.value.replace(/\s/g, ""); // accepte « 1 000 »
-  const erreur = verifierValeur(texte, categorie, depart);
+  retournerCarte(carteJoueur, imageJoueur, coupJoueur);
+  retournerCarte(carteOrdinateur, imageOrdinateur, coupOrdinateur);
 
-  zoneErreur.textContent = erreur;
-  champValeur.classList.toggle("invalide", erreur !== "");
-  champValeur.setAttribute("aria-invalid", erreur !== "");
-
-  if (erreur !== "") {
-    zoneResultat.textContent = "";
-    viderCompteur();
-    return;
+  if (resultat === "gagne") {
+    scoreJoueur += 1;
+    carteJoueur.classList.add("gagnante");
+    carteOrdinateur.classList.add("perdante");
+  } else if (resultat === "perdu") {
+    scoreOrdinateur += 1;
+    carteOrdinateur.classList.add("gagnante");
+    carteJoueur.classList.add("perdante");
   }
 
-  const resultat = convertir(lireNombre(texte), categorie, depart, arrivee);
-  const symbole = CATEGORIES[categorie].unites[arrivee].symbole;
-  const nombre = formaterNombre(resultat);
-  zoneResultat.textContent = nombre + " " + symbole;
-  afficherCompteur(nombre, symbole);
+  afficherScores();
+  ajouterHistorique(coupJoueur, coupOrdinateur, resultat);
+
+  if (scoreJoueur === POINTS_POUR_GAGNER || scoreOrdinateur === POINTS_POUR_GAGNER) {
+    terminerPartie();
+  } else {
+    message.textContent = TEXTES_RESULTAT[resultat] + ". À vous de jouer.";
+    activerCoups(true);
+  }
+}
+
+function terminerPartie() {
+  const joueurGagne = scoreJoueur === POINTS_POUR_GAGNER;
+  message.textContent =
+    (joueurGagne ? "Vous gagnez la partie " : "L'ordinateur gagne la partie ") +
+    scoreJoueur + " à " + scoreOrdinateur + ".";
+  // Les boutons de jeu restent bloqués jusqu'à la partie suivante
+  boutonReinitialiser.textContent = "Rejouer";
+  boutonReinitialiser.focus();
+}
+
+function reinitialiser() {
+  clearTimeout(minuterie); // annule une manche en cours d'animation
+  scoreJoueur = 0;
+  scoreOrdinateur = 0;
+  afficherScores();
+  remettreEnAttente(carteJoueur, imageJoueur);
+  remettreEnAttente(carteOrdinateur, imageOrdinateur);
+  historique.replaceChildren();
+  historiqueVide.hidden = false;
+  message.textContent = "Choisissez votre coup.";
+  boutonReinitialiser.textContent = "Réinitialiser la partie";
+  activerCoups(true);
 }
 
 // ---------- Événements ----------
-boutonsCategorie.forEach((bouton) => {
-  bouton.addEventListener("change", () => {
-    changerCategorie();
-    retournerListes();
-  });
-});
-champValeur.addEventListener("input", afficherResultat); // à chaque caractère tapé
-listeDepart.addEventListener("change", afficherResultat);
-listeArrivee.addEventListener("change", afficherResultat);
-
-document.getElementById("bouton-inverser").addEventListener("click", () => {
-  const ancienDepart = listeDepart.value;
-  listeDepart.value = listeArrivee.value;
-  listeArrivee.value = ancienDepart;
-  retournerListes();
-  afficherResultat();
+boutonsCoup.forEach((bouton) => {
+  bouton.addEventListener("click", () => jouerManche(bouton.dataset.coup));
 });
 
-// La touche Entrée ne doit pas recharger la page
-formulaire.addEventListener("submit", (evenement) => evenement.preventDefault());
-
-changerCategorie();
+boutonReinitialiser.addEventListener("click", reinitialiser);

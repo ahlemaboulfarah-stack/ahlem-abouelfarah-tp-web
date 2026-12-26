@@ -1,155 +1,231 @@
-/* ---------- Couleurs : une règle graduée rose ---------- */
+/* ---------- Couleurs : deux camps face à face ---------- */
 :root {
-  --rose: #ffc4d6;
-  --prune: #4a1a30;
+  --joueur: #ffc4d6;
+  --ordinateur: #dccbf5;
+  --encre: #4a1a40;
   --blanc: #ffffff;
-  --gris: #7a4a60;
-  --erreur: #b01e1e;
 }
 
 * {
   box-sizing: border-box;
 }
 
+/* Sans cette règle, un « display » du CSS pourrait annuler l'attribut hidden */
+[hidden] {
+  display: none !important;
+}
+
 body {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
   margin: 0;
-  font-family: "Franklin Gothic Medium", "Arial Narrow", "Liberation Sans Narrow", Arial, sans-serif;
-  font-size: 1.15rem;
+  font-family: "Arial Rounded MT Bold", "Hiragino Maru Gothic ProN", Nunito, Quicksand, Verdana, sans-serif;
   line-height: 1.4;
-  color: var(--prune);
+  text-align: center;
+  color: var(--encre);
   background-color: var(--blanc);
 }
 
-/* Bandeau en forme de règle : deux dégradés répétés dessinent
-   les grandes graduations (tous les 5 rem) et les petites (tous les 1 rem) */
+h1,
+h2,
+p {
+  margin: 0;
+}
+
 header {
-  padding: 1.5rem clamp(1.25rem, 6vw, 5rem) 4rem;
-  background-color: var(--rose);
-  background-image:
-    linear-gradient(to right, var(--prune) 3px, transparent 3px),
-    linear-gradient(to right, var(--prune) 1px, transparent 1px);
-  background-size: 5rem 2.6rem, 1rem 1.4rem;
-  background-position: left bottom;
-  background-repeat: repeat-x;
+  padding: 1.5rem 1rem;
 }
 
 h1 {
-  margin: 0;
-  font-size: clamp(2.6rem, 9vw, 5rem);
-  line-height: 1;
-  letter-spacing: -0.02em;
-}
-
-main {
-  display: grid;
-  flex: 1;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(2rem, 6vw, 5rem);
-  align-items: start;
-  width: 100%;
-  max-width: 80rem;
-  padding: 3rem clamp(1.25rem, 6vw, 5rem);
-}
-
-form,
-.resultat {
-  min-width: 0;
+  font-size: clamp(1.8rem, 6vw, 3rem);
+  line-height: 1.1;
 }
 
 :focus-visible {
-  outline: 3px solid #b03565;
-  outline-offset: 2px;
+  outline: 4px solid #6a35d9;
+  outline-offset: 3px;
 }
 
-/* ---------- Catégories : boutons radio présentés comme des onglets ---------- */
-.categories {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0 0 1.75rem;
-  padding: 0;
-  border: 0;
+/* ---------- Arène : l'écran est coupé en deux ---------- */
+.arene {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
 }
 
-.categories legend {
-  padding: 0 0 0.5rem;
+.camp {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem clamp(0.75rem, 4vw, 3rem) 0.5rem;
+  overflow: hidden;
+  perspective: 45rem;
 }
 
-/* Le bouton radio reste utilisable au clavier mais n'est pas dessiné */
-.categories input {
+.camp-joueur {
+  background-color: var(--joueur);
+}
+
+.camp-ordinateur {
+  background-color: var(--ordinateur);
+}
+
+.camp h2 {
+  font-size: clamp(1rem, 3vw, 1.5rem);
+}
+
+.score {
+  font-size: clamp(2.5rem, 9vw, 5rem);
+  font-weight: bold;
+  line-height: 1;
+}
+
+/* ---------- Cartes en 3D ---------- */
+.carte {
+  --inclinaison: 24deg;
+  position: relative;
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(80%, 13rem);
+  aspect-ratio: 4 / 5;
+  margin: 1.5rem 0 2.5rem;
+  transform: rotateY(var(--inclinaison));
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+/* Les deux cartes sont tournées l'une vers l'autre */
+.carte-ordinateur {
+  --inclinaison: -24deg;
+}
+
+/* Le milieu de la carte lui donne une épaisseur */
+.carte::before {
+  content: "";
   position: absolute;
-  opacity: 0;
+  inset: 0;
+  background-color: var(--encre);
+  border-radius: 1.25rem;
 }
 
-.categories span {
-  display: block;
-  padding: 0.55rem 1.1rem;
-  border: 1px solid var(--prune);
-  border-radius: 2rem;
-  cursor: pointer;
-}
-
-.categories span:hover {
-  background-color: #ffe6ee;
-}
-
-.categories input:checked + span {
-  color: var(--rose);
-  background-color: var(--prune);
-}
-
-.categories input:focus-visible + span {
-  outline: 3px solid #b03565;
-  outline-offset: 2px;
-}
-
-/* ---------- Champs ---------- */
-.champ {
+.cote {
+  position: absolute;
+  inset: 0;
   display: grid;
-  gap: 0.3rem;
-  margin: 0;
-}
-
-.champ input,
-.champ select {
-  width: 100%;
-  height: 3.25rem;
-  padding: 0 0.75rem;
-  font: inherit;
-  color: inherit;
+  place-items: center;
   background-color: var(--blanc);
-  border: 2px solid var(--prune);
-  border-radius: 1rem;
+  border: 4px solid var(--encre);
+  border-radius: 1.25rem;
+  backface-visibility: hidden; /* on ne voit pas un côté par derrière */
 }
 
-.champ input {
-  font-size: 1.6rem;
+.cote img {
+  width: 80%;
+  height: auto;
 }
 
-.champ .invalide {
-  border-color: var(--erreur);
+.dos {
+  background-color: #ffe9f0;
+  transform: translateZ(0.4rem);
 }
 
-.erreur {
-  min-height: 1.6rem;
-  color: var(--erreur);
+.devant {
+  transform: rotateY(180deg) translateZ(0.4rem);
 }
 
-.unites {
+/* ---------- Mouvements (classes ajoutées par script.js) ---------- */
+.carte.melangee {
+  animation: melanger 0.9s ease-in-out;
+}
+
+@keyframes melanger {
+  35% {
+    transform: translateY(-1.5rem) translateZ(5rem) rotateY(180deg) rotateZ(12deg);
+  }
+
+  70% {
+    transform: translateY(0.5rem) translateZ(2rem) rotateY(300deg) rotateZ(-12deg);
+  }
+
+  to {
+    transform: rotateY(calc(360deg + var(--inclinaison)));
+  }
+}
+
+.carte.retournee {
+  transform: rotateY(calc(180deg + var(--inclinaison)));
+}
+
+/* La carte gagnante s'avance vers le joueur */
+.carte.retournee.gagnante {
+  transform: translateZ(7rem) rotateY(180deg);
+}
+
+/* La carte perdante bascule en arrière */
+.carte.retournee.perdante {
+  transform: translateY(2rem) translateZ(-3rem) rotateX(52deg) rotateY(180deg) rotateZ(-10deg);
+}
+
+/* ---------- Message ---------- */
+.message {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  gap: 0.75rem;
-  align-items: end;
-  margin-top: 0.75rem;
+  place-items: center;
+  min-height: 5rem;
+  padding: 0.75rem 1rem;
+  font-size: clamp(1.1rem, 3.5vw, 1.6rem);
+  font-weight: bold;
+  color: var(--blanc);
+  background-color: var(--encre);
 }
 
-.unites button {
-  height: 3.25rem;
-  padding: 0 1.4rem;
+/* ---------- Boutons de jeu ---------- */
+.commandes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(0.5rem, 2vw, 1.5rem);
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+.coup {
+  padding: 0.75rem 0.25rem;
   font: inherit;
+  font-weight: bold;
+  color: inherit;
+  background-image: linear-gradient(165deg, #ffffff, #ffe3ec);
+  border: 2px solid #cf9f55;
+  border-radius: 1.5rem;
+  cursor: pointer;
+  box-shadow: 0 0.5rem 0 #cf9f55;
+  transition: background-color 0.15s, transform 0.2s, box-shadow 0.2s;
+}
+
+.coup img {
+  display: block;
+  width: 70%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.coup:hover:enabled {
+  background-image: linear-gradient(165deg, #fff7fa, #ffc4d6);
+  transform: perspective(30rem) translateZ(1.5rem) rotateX(14deg);
+}
+
+/* Le bouton s'enfonce quand on appuie */
+.coup:active:enabled {
+  box-shadow: 0 0 0 #cf9f55;
+  transform: translateY(0.5rem);
+}
+
+.coup:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.reinitialiser {
+  padding: 0.95rem 2rem;
+  font: inherit;
+  font-weight: bold;
   color: #5a1f38;
   background-image: linear-gradient(165deg, #fff7fa, #ffd3e0 45%, #f5abc3);
   border: 1px solid #cf9f55;
@@ -158,12 +234,12 @@ form,
 }
 
 /* Bouton luxueux : filet intérieur et reflet qui passe au survol */
-.unites button {
+.reinitialiser {
   position: relative;
   overflow: hidden;
 }
 
-.unites button::before {
+.reinitialiser::before {
   content: "";
   position: absolute;
   inset: 4px;
@@ -171,7 +247,7 @@ form,
   border-radius: 2rem;
 }
 
-.unites button::after {
+.reinitialiser::after {
   content: "";
   position: absolute;
   top: 0;
@@ -183,121 +259,45 @@ form,
   transition: left 0.7s;
 }
 
-.unites button:hover::after {
+.reinitialiser:hover::after {
   left: 120%;
 }
 
-/* ---------- Résultat ---------- */
-.resultat h2 {
-  margin: 0 0 0.5rem;
-  font-size: 1.15rem;
-  font-weight: normal;
+/* ---------- Historique ---------- */
+.historique {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 2.5rem 1rem;
+  text-align: left;
 }
 
-/* Invisible à l'écran, mais lu par les lecteurs d'écran */
-.texte-cache {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+.historique h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1.25rem;
 }
 
-/* ---------- Compteur à rouleaux en 3D ---------- */
-.compteur {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.06em;
-  min-height: 1.9em;
-  font-size: clamp(2.4rem, 5vw, 4rem);
-  line-height: 1;
+.historique ol {
+  margin: 0;
+  padding-left: 2.25rem;
 }
 
-/* Les longs nombres sont affichés plus petits */
-.compteur.long {
-  font-size: clamp(1.5rem, 3vw, 2.4rem);
-}
-
-/* Fenêtre à travers laquelle on voit une partie du rouleau */
-.fenetre {
-  position: relative;
-  width: 0.8em;
-  height: 1.9em;
-  overflow: hidden;
-  background-color: var(--rose);
-  border: 2px solid #cf9f55;
-  border-radius: 0.22em;
-  perspective: 5em;
-}
-
-/* Ombre en haut et en bas : le rouleau paraît arrondi */
-.fenetre::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: linear-gradient(
-    rgb(74 26 48 / 65%),
-    transparent 35%,
-    transparent 65%,
-    rgb(74 26 48 / 65%)
-  );
-}
-
-/* Le rouleau a 10 faces, de 0 à 9 : 360° / 10 = 36° entre deux chiffres.
-   Son rayon vaut 1,54 fois la hauteur d'une face (0,5 / tan 18°). */
-.rouleau {
-  --rayon: 1.54em;
-  position: absolute;
-  top: calc(50% - 0.5em);
-  left: 0;
-  width: 100%;
-  height: 1em;
-  transform: translateZ(calc(var(--rayon) * -1)) rotateX(calc(var(--chiffre) * -36deg));
-  transform-style: preserve-3d;
-  transition: transform 0.8s cubic-bezier(0.3, 1.2, 0.5, 1);
-}
-
-.rouleau span {
-  position: absolute;
-  inset: 0;
-  text-align: center;
-  backface-visibility: hidden;
-  transform: rotateX(calc(var(--position) * 36deg)) translateZ(var(--rayon));
-}
-
-.separateur {
-  min-width: 0.2em;
-  text-align: center;
-}
-
-.symbole {
-  margin-left: 0.3em;
-}
-
-.note {
-  color: var(--gris);
+.historique li {
+  padding: 0.4rem 0;
 }
 
 footer {
-  padding: 1rem clamp(1.25rem, 6vw, 5rem);
+  padding: 1rem;
 }
 
 footer a {
   color: inherit;
 }
 
-/* ---------- Tablette et mobile ---------- */
-@media (max-width: 56rem) {
-  main {
+/* ---------- Mobile ---------- */
+@media (max-width: 30rem) {
+  .camp {
     grid-template-columns: 1fr;
-    padding-top: 2rem;
-  }
-}
-
-@media (max-width: 34rem) {
-  .unites {
-    grid-template-columns: 1fr;
+    justify-items: center;
   }
 }
 
@@ -307,7 +307,12 @@ footer a {
     transition: none;
   }
 
-  .rouleau {
+  .carte,
+  .coup {
     transition: none;
+  }
+
+  .carte.melangee {
+    animation: none;
   }
 }
